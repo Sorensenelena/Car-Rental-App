@@ -1,0 +1,6 @@
+extend type Booking {
+  """
+  ✨ Implicit foreign key field based on `Booking`.`carId`. It must match the value of `Car`.`id`. See `@ref` for how to customize it.
+  """
+  carIdId: UUID! @fdc_generated(from: "Booking.carId", purpose: IMPLICIT_REF_FIELD)
+}

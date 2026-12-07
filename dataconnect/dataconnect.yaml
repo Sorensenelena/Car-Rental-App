@@ -1,0 +1,13 @@
+specVersion: "v1"
+serviceId: "car-rental-app-490db-service"
+location: "europe-north1"
+schemas:
+  - source: "./schema"
+    datasource:
+      postgresql:
+        database: "car-rental-app-490db-2-database"
+        cloudSql:
+          instanceId: "car-rental-app-490db-instance"
+          # schemaValidation: "STRICT"     # STRICT mode makes Postgres schema match Data Connect exactly.
+          # schemaValidation: "COMPATIBLE" # COMPATIBLE mode makes Postgres schema compatible with Data Connect.
+connectorDirs: ["./example"]

@@ -45,3 +45,5 @@ example
 /android
 
 # firebase
+.firebase/
+dataconnect/ .dataconnect/

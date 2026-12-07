@@ -1,0 +1,185 @@
+extend type Booking {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Booking", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Booking` table.
+  """
+  _count: Int! @fdc_generated(from: "Booking.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Booking` table where the `carIdId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  carIdId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Booking.carIdId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Booking` table where the `endTime` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  endTime_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Booking.endTime", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Booking` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Booking.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Booking` table where the `startTime` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  startTime_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Booking.startTime", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Booking` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  userId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Booking.userId", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `endTime` field in the `Booking` table.
+  """
+  endTime_min: Date @fdc_generated(from: "Booking.endTime", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `startTime` field in the `Booking` table.
+  """
+  startTime_min: Date @fdc_generated(from: "Booking.startTime", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `endTime` field in the `Booking` table.
+  """
+  endTime_max: Date @fdc_generated(from: "Booking.endTime", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `startTime` field in the `Booking` table.
+  """
+  startTime_max: Date @fdc_generated(from: "Booking.startTime", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Booking.id", purpose: ENTITY_ID)
+}
+extend type Car {
+  """
+  ✨ List `Booking` objects in a one-to-many relationship (where `Booking`.`carId` is this object).
+  """
+  bookings_on_carId(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Booking_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Booking_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Booking_Having
+  ): [Booking!]! @fdc_generated(from: "Booking.carId", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Car", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Car` table.
+  """
+  _count: Int! @fdc_generated(from: "Car.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Car` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Car.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Car` table where the `location` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  location_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Car.location", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Car` table where the `model` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  model_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Car.model", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Car` table where the `serial` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  serial_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Car.serial", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `serial` field in the `Car` table.
+  """
+  serial_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "Car.serial", purpose: QUERY_SUM)
+  """
+  ✨ Average the `serial` field in the `Car` table.
+  """
+  serial_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Car.serial", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `serial` field in the `Car` table.
+  """
+  serial_min: Int @fdc_generated(from: "Car.serial", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `serial` field in the `Car` table.
+  """
+  serial_max: Int @fdc_generated(from: "Car.serial", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Car.id", purpose: ENTITY_ID)
+}
