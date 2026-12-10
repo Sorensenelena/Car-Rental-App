@@ -1,14 +1,14 @@
 type Car @table(name: "cars", key: "id") {
-  id: UUID!
+  id: UUID! @default(expr: "uuidV4()")
   serial: Int!
-  model: String
+  model: String!
   location: String
 }
 
 type Booking @table(name: "bookings", key: "id") {
-  id: UUID!
+  id: UUID! @default(expr: "uuidV4()")
   carId: Car!
   userId: UUID!
-  startTime: Date!
-  endTime: Date!
+  startDate: Date!
+  endDate: Date!
 }

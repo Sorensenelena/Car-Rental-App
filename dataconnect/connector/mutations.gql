@@ -1,0 +1,13 @@
+mutation CreateBooking($userId: UUID!, $carId: Car_Key!, $startDate: Date!, $endDate: Date!) @auth(level: USER) {
+    booking_insert(data: {
+        userId: $userId
+        carId: $carId
+        startDate: $startDate
+        endDate: $endDate
+    })
+}
+
+mutation CancelBooking($bookingId: UUID!) @auth(level: USER) {
+    booking_delete(id: $bookingId)
+}
+

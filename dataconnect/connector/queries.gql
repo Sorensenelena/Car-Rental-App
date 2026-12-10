@@ -1,0 +1,30 @@
+query GetAvailableCars($startDate: Date!, $endDate: Date!) @auth(level: PUBLIC) {
+    cars: _select(
+    sql: """
+      SELECT c.id, c.serial, c.model, c.location
+      FROM cars c
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM bookings b
+        WHERE b.car_id = c.id
+          AND b.start_date <= $2
+          AND b.end_date >= $1
+      )
+    """,
+    params: [$startDate, $endDate]
+  )
+}
+
+query GetUserBookings($userId: UUID!) @auth(level: USER){
+    bookings (where: {userId: {eq: $userId}}) {
+        id
+        carId {
+            id
+            serial
+            model
+            location
+        }
+        startDate
+        endDate
+    }
+}

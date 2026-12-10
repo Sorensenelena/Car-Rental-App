@@ -17,14 +17,14 @@ extend type Booking {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Booking.carIdId", purpose: QUERY_COUNT)
   """
-  ✨ Count the number of rows in the `Booking` table where the `endTime` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  ✨ Count the number of rows in the `Booking` table where the `endDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
-  endTime_count(
+  endDate_count(
     """
     Set to true to count the number of distinct values.
     """
     distinct: Boolean = false
-  ): Int! @fdc_generated(from: "Booking.endTime", purpose: QUERY_COUNT)
+  ): Int! @fdc_generated(from: "Booking.endDate", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `Booking` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
@@ -35,14 +35,14 @@ extend type Booking {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Booking.id", purpose: QUERY_COUNT)
   """
-  ✨ Count the number of rows in the `Booking` table where the `startTime` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  ✨ Count the number of rows in the `Booking` table where the `startDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
-  startTime_count(
+  startDate_count(
     """
     Set to true to count the number of distinct values.
     """
     distinct: Boolean = false
-  ): Int! @fdc_generated(from: "Booking.startTime", purpose: QUERY_COUNT)
+  ): Int! @fdc_generated(from: "Booking.startDate", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `Booking` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
@@ -53,21 +53,21 @@ extend type Booking {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Booking.userId", purpose: QUERY_COUNT)
   """
-  ✨ Minimum of the `endTime` field in the `Booking` table.
+  ✨ Minimum of the `endDate` field in the `Booking` table.
   """
-  endTime_min: Date @fdc_generated(from: "Booking.endTime", purpose: QUERY_MIN)
+  endDate_min: Date @fdc_generated(from: "Booking.endDate", purpose: QUERY_MIN)
   """
-  ✨ Minimum of the `startTime` field in the `Booking` table.
+  ✨ Minimum of the `startDate` field in the `Booking` table.
   """
-  startTime_min: Date @fdc_generated(from: "Booking.startTime", purpose: QUERY_MIN)
+  startDate_min: Date @fdc_generated(from: "Booking.startDate", purpose: QUERY_MIN)
   """
-  ✨ Maximum of the `endTime` field in the `Booking` table.
+  ✨ Maximum of the `endDate` field in the `Booking` table.
   """
-  endTime_max: Date @fdc_generated(from: "Booking.endTime", purpose: QUERY_MAX)
+  endDate_max: Date @fdc_generated(from: "Booking.endDate", purpose: QUERY_MAX)
   """
-  ✨ Maximum of the `startTime` field in the `Booking` table.
+  ✨ Maximum of the `startDate` field in the `Booking` table.
   """
-  startTime_max: Date @fdc_generated(from: "Booking.startTime", purpose: QUERY_MAX)
+  startDate_max: Date @fdc_generated(from: "Booking.startDate", purpose: QUERY_MAX)
   """
   A generated field that is used for caching results in SDKs.
   """
