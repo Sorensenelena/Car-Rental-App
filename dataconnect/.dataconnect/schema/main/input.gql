@@ -314,6 +314,18 @@ input Car_Data {
   """
   model_expr: String_Expr @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Car`.`pricePerDay` of type `Float!`
+  """
+  pricePerDay: Float
+  """
+  ✨ `_expr` server value variant of `pricePerDay` (✨ Generated from Field `Car`.`pricePerDay` of type `Float!`)
+  """
+  pricePerDay_expr: Float_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `pricePerDay` (✨ Generated from Field `Car`.`pricePerDay` of type `Float!`)
+  """
+  pricePerDay_update: [Float_Update!] @fdc_forbiddenInVariables
+  """
   ✨ Generated from Field `Car`.`serial` of type `Int!`
   """
   serial: Int
@@ -358,6 +370,10 @@ input Car_Filter {
   ✨ Generated from Field `Car`.`model` of type `String!`
   """
   model: String_Filter
+  """
+  ✨ Generated from Field `Car`.`pricePerDay` of type `Float!`
+  """
+  pricePerDay: Float_Filter
   """
   ✨ Generated from Field `Car`.`serial` of type `Int!`
   """
@@ -417,21 +433,41 @@ input Car_Having {
   """
   model_count: Int_Filter
   """
+  ✨ Generated from Field `Car`.`pricePerDay_count` of type `Int!`
+  """
+  pricePerDay_count: Int_Filter
+  """
   ✨ Generated from Field `Car`.`serial_count` of type `Int!`
   """
   serial_count: Int_Filter
+  """
+  ✨ Generated from Field `Car`.`pricePerDay_sum` of type `Float`
+  """
+  pricePerDay_sum: Float_Filter
   """
   ✨ Generated from Field `Car`.`serial_sum` of type `Int`
   """
   serial_sum: Int_Filter
   """
+  ✨ Generated from Field `Car`.`pricePerDay_avg` of type `Float`
+  """
+  pricePerDay_avg: Float_Filter
+  """
   ✨ Generated from Field `Car`.`serial_avg` of type `Float`
   """
   serial_avg: Float_Filter
   """
+  ✨ Generated from Field `Car`.`pricePerDay_min` of type `Float`
+  """
+  pricePerDay_min: Float_Filter
+  """
   ✨ Generated from Field `Car`.`serial_min` of type `Int`
   """
   serial_min: Int_Filter
+  """
+  ✨ Generated from Field `Car`.`pricePerDay_max` of type `Float`
+  """
+  pricePerDay_max: Float_Filter
   """
   ✨ Generated from Field `Car`.`serial_max` of type `Int`
   """
@@ -480,6 +516,10 @@ input Car_Order {
   """
   model: OrderDirection
   """
+  ✨ Generated from Field `Car`.`pricePerDay` of type `Float!`
+  """
+  pricePerDay: OrderDirection
+  """
   ✨ Generated from Field `Car`.`serial` of type `Int!`
   """
   serial: OrderDirection
@@ -500,21 +540,41 @@ input Car_Order {
   """
   model_count: OrderDirection
   """
+  ✨ Generated from Field `Car`.`pricePerDay_count` of type `Int!`
+  """
+  pricePerDay_count: OrderDirection
+  """
   ✨ Generated from Field `Car`.`serial_count` of type `Int!`
   """
   serial_count: OrderDirection
+  """
+  ✨ Generated from Field `Car`.`pricePerDay_sum` of type `Float`
+  """
+  pricePerDay_sum: OrderDirection
   """
   ✨ Generated from Field `Car`.`serial_sum` of type `Int`
   """
   serial_sum: OrderDirection
   """
+  ✨ Generated from Field `Car`.`pricePerDay_avg` of type `Float`
+  """
+  pricePerDay_avg: OrderDirection
+  """
   ✨ Generated from Field `Car`.`serial_avg` of type `Float`
   """
   serial_avg: OrderDirection
   """
+  ✨ Generated from Field `Car`.`pricePerDay_min` of type `Float`
+  """
+  pricePerDay_min: OrderDirection
+  """
   ✨ Generated from Field `Car`.`serial_min` of type `Int`
   """
   serial_min: OrderDirection
+  """
+  ✨ Generated from Field `Car`.`pricePerDay_max` of type `Float`
+  """
+  pricePerDay_max: OrderDirection
   """
   ✨ Generated from Field `Car`.`serial_max` of type `Int`
   """

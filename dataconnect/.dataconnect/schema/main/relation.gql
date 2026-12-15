@@ -144,6 +144,15 @@ extend type Car {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Car.model", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Car` table where the `pricePerDay` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  pricePerDay_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Car.pricePerDay", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Car` table where the `serial` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   serial_count(
@@ -152,6 +161,15 @@ extend type Car {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Car.serial", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `pricePerDay` field in the `Car` table.
+  """
+  pricePerDay_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Car.pricePerDay", purpose: QUERY_SUM)
   """
   ✨ Sum the `serial` field in the `Car` table.
   """
@@ -162,6 +180,15 @@ extend type Car {
     distinct: Boolean = false
   ): Int @fdc_generated(from: "Car.serial", purpose: QUERY_SUM)
   """
+  ✨ Average the `pricePerDay` field in the `Car` table.
+  """
+  pricePerDay_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Car.pricePerDay", purpose: QUERY_AVG)
+  """
   ✨ Average the `serial` field in the `Car` table.
   """
   serial_avg(
@@ -171,9 +198,17 @@ extend type Car {
     distinct: Boolean = false
   ): Float @fdc_generated(from: "Car.serial", purpose: QUERY_AVG)
   """
+  ✨ Minimum of the `pricePerDay` field in the `Car` table.
+  """
+  pricePerDay_min: Float @fdc_generated(from: "Car.pricePerDay", purpose: QUERY_MIN)
+  """
   ✨ Minimum of the `serial` field in the `Car` table.
   """
   serial_min: Int @fdc_generated(from: "Car.serial", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `pricePerDay` field in the `Car` table.
+  """
+  pricePerDay_max: Float @fdc_generated(from: "Car.pricePerDay", purpose: QUERY_MAX)
   """
   ✨ Maximum of the `serial` field in the `Car` table.
   """
