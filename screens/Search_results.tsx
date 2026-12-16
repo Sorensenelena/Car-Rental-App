@@ -13,8 +13,12 @@ import BottomBar from '@/components/bottom-bar';
 import ElectricCarResultCard from '@/components/electric-car-result-card';
 import { getAvailableCars } from '../src/services/bookingService';
 import { Car, RootStackParamList } from '../types';
+import { RootStackParamList } from '../types';
+import { GetAvailableCarsData, getAvailableCars } from '../src/dataconnect-generated';
+import '../firebaseConfig';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SearchResults'>;
+type Car = GetAvailableCarsData['cars'][number];
 
 function formatDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -31,6 +35,13 @@ function getRentalDays(startDate: string, endDate: string) {
   const duration = Math.ceil((end.getTime() - start.getTime()) / 86400000);
   return Number.isFinite(duration) && duration > 0 ? duration : 1;
 }
+const toDateString = (value: string | Date): string => {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value; // already 'YYYY-MM-DD', use as-is
+  }
+  const d = typeof value === 'string' ? new Date(value) : value;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 export default function SearchResultsScreen({ route, navigation }: Props) {
   const { location, startDate, endDate } = route.params;
@@ -40,28 +51,15 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
   const rentalDays = getRentalDays(startDate, endDate);
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setLoadError(false);
-
-    getAvailableCars(startDate, endDate)
-      .then((availableCars) => {
-        if (active) setCars(availableCars);
-      })
-      .catch(() => {
-        if (active) {
-          setLoadError(true);
-          console.error('Unable to load available cars.');
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+    getAvailableCars({
+      startDate: toDateString(startDate),
+      endDate: toDateString(endDate),
+    })
+      .then(({data}) => {setCars(data.cars)})
+      .catch((error) => {
+        console.error('Error fetching available cars:', error);
       });
-
-    return () => {
-      active = false;
-    };
-  }, [startDate, endDate]);
+  }, []);
 
   const dateRange = `${formatDate(startDate)}–${formatDate(endDate)} · ${rentalDays} ${
     rentalDays === 1 ? 'day' : 'days'

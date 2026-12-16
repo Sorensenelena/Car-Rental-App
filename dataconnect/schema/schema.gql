@@ -1,0 +1,16 @@
+type Car @table(name: "cars", key: "id") {
+  id: UUID! @default(expr: "uuidV4()")
+  serial: Int!
+  model: String!
+  location: String
+  pricePerDay: Float!
+  color: String
+}
+
+type Booking @table(name: "bookings", key: "id") {
+  id: UUID! @default(expr: "uuidV4()")
+  carId: Car!
+  userId: UUID!
+  startDate: Date!
+  endDate: Date!
+}
