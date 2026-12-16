@@ -1,6 +1,6 @@
-mutation CreateBooking($userId: UUID!, $carId: Car_Key!, $startDate: Date!, $endDate: Date!) @auth(level: USER) {
+mutation CreateBooking($carId: UUID!, $startDate: Date!, $endDate: Date!) @auth(level: USER) {
     booking_insert(data: {
-        userId: $userId
+        userId_expr: "auth.uid"
         carId: $carId
         startDate: $startDate
         endDate: $endDate

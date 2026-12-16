@@ -67,13 +67,13 @@ input Booking_Data {
   """
   startDate_update: [Date_Update!] @fdc_forbiddenInVariables
   """
-  ✨ Generated from Field `Booking`.`userId` of type `UUID!`
+  ✨ Generated from Field `Booking`.`userId` of type `String!`
   """
-  userId: UUID
+  userId: String
   """
-  ✨ `_expr` server value variant of `userId` (✨ Generated from Field `Booking`.`userId` of type `UUID!`)
+  ✨ `_expr` server value variant of `userId` (✨ Generated from Field `Booking`.`userId` of type `String!`)
   """
-  userId_expr: UUID_Expr @fdc_forbiddenInVariables
+  userId_expr: String_Expr @fdc_forbiddenInVariables
 }
 """
 ✨ Generated filter input type for table 'Booking'. This input allows filtering objects using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
@@ -112,9 +112,9 @@ input Booking_Filter {
   """
   startDate: Date_Filter
   """
-  ✨ Generated from Field `Booking`.`userId` of type `UUID!`
+  ✨ Generated from Field `Booking`.`userId` of type `String!`
   """
-  userId: UUID_Filter
+  userId: String_Filter
 }
 """
 ✨ Generated first-row input type for table 'Booking'. This input selects the first row matching the filter criteria, ordered according to the specified conditions.
@@ -241,7 +241,7 @@ input Booking_Order {
   """
   startDate: OrderDirection
   """
-  ✨ Generated from Field `Booking`.`userId` of type `UUID!`
+  ✨ Generated from Field `Booking`.`userId` of type `String!`
   """
   userId: OrderDirection
   """

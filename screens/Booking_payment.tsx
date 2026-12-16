@@ -16,12 +16,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import '../firebaseConfig';
-import { auth } from '../firebaseConfig';
+import { useAuth } from '../src/AuthContext';
 import { createBooking } from '../src/dataconnect-generated';
 import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingPayment'>;
-const user = auth.currentUser;
 
 function formatShortDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -48,16 +47,20 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [securityCode, setSecurityCode] = useState('');
+  const { user, initializing } = useAuth();
 
   const ConfirmBooking = async () => {
     if (!user) {
       alert('User not authenticated. Please log in.');
       return;
     }
+    if (initializing) {
+      alert('Authentication is still initializing. Please wait a moment.');
+      return;
+    }
     try{
       createBooking({
-        userId: user.uid,
-        carId: carId,
+        carId: {id: carId},
         startDate: startDate,
         endDate: endDate,
       })

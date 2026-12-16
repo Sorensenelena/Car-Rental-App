@@ -350,7 +350,6 @@ The `CreateBooking` mutation requires an argument of type `CreateBookingVariable
 
 ```typescript
 export interface CreateBookingVariables {
-  userId: UUIDString;
   carId: Car_Key;
   startDate: DateString;
   endDate: DateString;
@@ -373,7 +372,6 @@ import { connectorConfig, createBooking, CreateBookingVariables } from '@datacon
 
 // The `CreateBooking` mutation requires an argument of type `CreateBookingVariables`:
 const createBookingVars: CreateBookingVariables = {
-  userId: ..., 
   carId: ..., 
   startDate: ..., 
   endDate: ..., 
@@ -383,7 +381,7 @@ const createBookingVars: CreateBookingVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createBooking(createBookingVars);
 // Variables can be defined inline as well.
-const { data } = await createBooking({ userId: ..., carId: ..., startDate: ..., endDate: ..., });
+const { data } = await createBooking({ carId: ..., startDate: ..., endDate: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -406,7 +404,6 @@ import { connectorConfig, createBookingRef, CreateBookingVariables } from '@data
 
 // The `CreateBooking` mutation requires an argument of type `CreateBookingVariables`:
 const createBookingVars: CreateBookingVariables = {
-  userId: ..., 
   carId: ..., 
   startDate: ..., 
   endDate: ..., 
@@ -415,7 +412,7 @@ const createBookingVars: CreateBookingVariables = {
 // Call the `createBookingRef()` function to get a reference to the mutation.
 const ref = createBookingRef(createBookingVars);
 // Variables can be defined inline as well.
-const ref = createBookingRef({ userId: ..., carId: ..., startDate: ..., endDate: ..., });
+const ref = createBookingRef({ carId: ..., startDate: ..., endDate: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);

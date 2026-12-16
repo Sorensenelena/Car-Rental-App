@@ -1,14 +1,15 @@
+import BottomBar from '@/components/bottom-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ScrollView, StyleSheet, Text, Pressable, View } from 'react-native';
+import { onAuthStateChanged } from "firebase/auth";
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import BottomBar from '@/components/bottom-bar';
+import { auth } from '../firebaseConfig';
 import { MOCK_ACCOUNT } from '../src/data/mock-account';
 import { RootStackParamList } from '../types';
-import { auth } from '../firebaseConfig';
+import { useAuth } from '../src/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
-const user = auth.currentUser;
 
 const profileLinks = [
   {
@@ -55,6 +56,8 @@ export default function ProfileScreen({ navigation }: Props) {
     });
   };
 
+  const { user, initializing } = useAuth();
+
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.heading}>
@@ -67,7 +70,7 @@ export default function ProfileScreen({ navigation }: Props) {
             <Text style={styles.avatarText}>{MOCK_ACCOUNT.initials}</Text>
           </View>
           <View style={styles.identityCopy}>
-            <Text style={styles.name}>{MOCK_ACCOUNT.fullName}</Text>
+            <Text style={styles.name}>{initializing ? 'Loading name' : user?.displayName}</Text>
             <Text style={styles.location}>
               {MOCK_ACCOUNT.city} · Joined {MOCK_ACCOUNT.joined}
             </Text>

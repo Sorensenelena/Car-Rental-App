@@ -14,7 +14,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import '../firebaseConfig';
 import { GetAvailableCarsData, getAvailableCars } from '../src/dataconnect-generated';
 import { RootStackParamList } from '../types';
-import { Car_Key } from "@/dataconnect-generated";
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SearchResults'>;
 type Car = GetAvailableCarsData['cars'][number];
@@ -131,7 +130,7 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
             rentalDays={rentalDays}
             onPress={() =>
               navigation.navigate('Booking_details', {
-                carId: item.id as unknown as Car_Key,
+                carId: item.id,
                 model: item.model,
                 year: item.year,
                 color: item.color,

@@ -33,7 +33,6 @@ export interface CreateBookingData {
 }
 
 export interface CreateBookingVariables {
-  userId: UUIDString;
   carId: Car_Key;
   startDate: DateString;
   endDate: DateString;

@@ -11,7 +11,7 @@ type Car @table(name: "cars", key: "id") {
 type Booking @table(name: "bookings", key: "id") {
   id: UUID! @default(expr: "uuidV4()")
   carId: Car!
-  userId: UUID!
+  userId: String! @default(expr: "auth.uid")
   startDate: Date!
   endDate: Date!
 }

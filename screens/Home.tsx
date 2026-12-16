@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../types';
+import { useAuth } from '../src/AuthContext';
 
 import { auth } from '../firebaseConfig';
 
@@ -107,9 +108,8 @@ export default function HomeScreen({ navigation }: Props) {
   const [error, setError] = useState('');
   const [pickerTarget, setPickerTarget] = useState<DateTarget | null>(null);
   const locationInput = useRef<TextInput>(null);
-  const name = auth.currentUser?.displayName || 'Guest';
-
-
+  const { user, initializing } = useAuth();
+  const name = initializing ? 'Loading name' : user?.displayName || 'Guest';
 
   const updateStartDate = (value: string) => {
     setStartDate(value);
