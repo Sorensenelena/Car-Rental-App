@@ -4,18 +4,35 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getAvailableCars } from '../src/services/bookingService';
-import { Car, RootStackParamList } from '../types';
+import { RootStackParamList } from '../types';
+import { GetAvailableCarsData, getAvailableCars } from '../src/dataconnect-generated';
+import '../firebaseConfig';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SearchResults'>;
+type Car = GetAvailableCarsData['cars'][number];
+
+const toDateString = (value: string | Date): string => {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value; // already 'YYYY-MM-DD', use as-is
+  }
+  const d = typeof value === 'string' ? new Date(value) : value;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 export default function SearchResultsScreen({ route, navigation }: Props) {
   const { location, startDate, endDate } = route.params;
   const [cars, setCars] = useState<Car[]>([]);
 
   useEffect(() => {
-    getAvailableCars(startDate, endDate).then(setCars);
-  }, [startDate, endDate]);
+    getAvailableCars({
+      startDate: toDateString(startDate),
+      endDate: toDateString(endDate),
+    })
+      .then(({data}) => {setCars(data.cars)})
+      .catch((error) => {
+        console.error('Error fetching available cars:', error);
+      });
+  }, []);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -28,16 +45,15 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
       <FlatList
         style={styles.list}
         data={cars}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={(car) => String(car.id)}
         contentContainerStyle={{ gap: 10 }}
         ListEmptyComponent={<Text>No cars found</Text>}
-        renderItem={({item}) => (
-          <View style={[styles.card, !item.isAvailable && styles.unavailable]}>
+        renderItem={({ item }) => (
+          <View style={[styles.card]}>
             <View style={styles.image} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.title}>{item.make} {item.model}</Text>
-              <Text>{item.year} · {item.color}</Text>
-              {!item.isAvailable && <Text>Unavailable</Text>}
+              <Text style={styles.title}>{item.model}</Text>
+              <Text>{item.color}</Text>
             </View>
             <Text style={styles.price}>{item.pricePerDay} kr</Text>
           </View>

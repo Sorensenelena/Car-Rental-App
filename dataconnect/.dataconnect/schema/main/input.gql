@@ -298,6 +298,14 @@ input Car_Data {
   """
   id_expr: UUID_Expr @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Car`.`color` of type `String`
+  """
+  color: String
+  """
+  ✨ `_expr` server value variant of `color` (✨ Generated from Field `Car`.`color` of type `String`)
+  """
+  color_expr: String_Expr @fdc_forbiddenInVariables
+  """
   ✨ Generated from Field `Car`.`location` of type `String`
   """
   location: String
@@ -363,6 +371,10 @@ input Car_Filter {
   """
   id: UUID_Filter
   """
+  ✨ Generated from Field `Car`.`color` of type `String`
+  """
+  color: String_Filter
+  """
   ✨ Generated from Field `Car`.`location` of type `String`
   """
   location: String_Filter
@@ -420,6 +432,10 @@ input Car_Having {
   ✨ Generated from Field `Car`.`_count` of type `Int!`
   """
   _count: Int_Filter
+  """
+  ✨ Generated from Field `Car`.`color_count` of type `Int!`
+  """
+  color_count: Int_Filter
   """
   ✨ Generated from Field `Car`.`id_count` of type `Int!`
   """
@@ -508,6 +524,10 @@ input Car_Order {
   """
   id: OrderDirection
   """
+  ✨ Generated from Field `Car`.`color` of type `String`
+  """
+  color: OrderDirection
+  """
   ✨ Generated from Field `Car`.`location` of type `String`
   """
   location: OrderDirection
@@ -527,6 +547,10 @@ input Car_Order {
   ✨ Generated from Field `Car`.`_count` of type `Int!`
   """
   _count: OrderDirection
+  """
+  ✨ Generated from Field `Car`.`color_count` of type `Int!`
+  """
+  color_count: OrderDirection
   """
   ✨ Generated from Field `Car`.`id_count` of type `Int!`
   """

@@ -40,7 +40,14 @@ export interface CreateBookingVariables {
 }
 
 export interface GetAvailableCarsData {
-  cars?: unknown[] | null;
+  cars: ({
+    id: UUIDString;
+    serial: number;
+    model: string;
+    location?: string | null;
+    pricePerDay: number;
+    color?: string | null;
+  } & Car_Key)[];
 }
 
 export interface GetAvailableCarsVariables {
@@ -56,6 +63,8 @@ export interface GetUserBookingsData {
       serial: number;
       model: string;
       location?: string | null;
+      pricePerDay: number;
+      color?: string | null;
     } & Car_Key;
     startDate: DateString;
     endDate: DateString;

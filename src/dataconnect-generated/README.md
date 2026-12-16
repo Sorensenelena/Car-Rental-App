@@ -103,7 +103,14 @@ Recall that executing the `GetAvailableCars` query returns a `QueryPromise` that
 The `data` property is an object of type `GetAvailableCarsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 ```typescript
 export interface GetAvailableCarsData {
-  cars?: unknown[] | null;
+  cars: ({
+    id: UUIDString;
+    serial: number;
+    model: string;
+    location?: string | null;
+    pricePerDay: number;
+    color?: string | null;
+  } & Car_Key)[];
 }
 ```
 ### Using `GetAvailableCars`'s action shortcut function
@@ -221,6 +228,8 @@ export interface GetUserBookingsData {
       serial: number;
       model: string;
       location?: string | null;
+      pricePerDay: number;
+      color?: string | null;
     } & Car_Key;
     startDate: DateString;
     endDate: DateString;

@@ -4,6 +4,7 @@ type Car @table(name: "cars", key: "id") {
   model: String!
   location: String
   pricePerDay: Float!
+  color: String
 }
 
 type Booking @table(name: "bookings", key: "id") {

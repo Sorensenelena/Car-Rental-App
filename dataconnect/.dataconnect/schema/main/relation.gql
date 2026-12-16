@@ -117,6 +117,15 @@ extend type Car {
   """
   _count: Int! @fdc_generated(from: "Car.", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Car` table where the `color` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  color_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Car.color", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Car` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   id_count(
