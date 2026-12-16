@@ -21,7 +21,7 @@ query GetAvailableCars($startDate: Date!, $endDate: Date!) @auth(level: PUBLIC) 
   }
 }
 
-query GetUserBookings($userId: UUID!) @auth(level: USER){
+query GetUserBookings($userId: UUID @retired(reason: "not used")) @auth(level: USER){
     bookings (where: {userId: {eq_expr: "auth.uid"}}) {
         id
         carId {

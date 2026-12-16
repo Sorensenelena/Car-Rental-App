@@ -60,7 +60,7 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
     }
     try{
       createBooking({
-        carId: {id: carId},
+        carId: carId,
         startDate: startDate,
         endDate: endDate,
       })

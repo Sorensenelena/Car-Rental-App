@@ -50,17 +50,17 @@ exports.getAvailableCars = function getAvailableCars(dcOrVars, varsOrOptions, op
 }
 ;
 
-const getUserBookingsRef = (dcOrVars, vars) => {
-  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+const getUserBookingsRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
   dcInstance._useGeneratedSdk();
-  return queryRef(dcInstance, 'GetUserBookings', inputVars);
+  return queryRef(dcInstance, 'GetUserBookings');
 }
 getUserBookingsRef.operationName = 'GetUserBookings';
 exports.getUserBookingsRef = getUserBookingsRef;
 
-exports.getUserBookings = function getUserBookings(dcOrVars, varsOrOptions, options) {
+exports.getUserBookings = function getUserBookings(dcOrOptions, options) {
   
-  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
   return executeQuery(getUserBookingsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;

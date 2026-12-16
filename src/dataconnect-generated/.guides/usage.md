@@ -26,8 +26,8 @@ const { data } = await CancelBooking(dataConnect, cancelBookingVars);
 // Operation GetAvailableCars:  For variables, look at type GetAvailableCarsVars in ../index.d.ts
 const { data } = await GetAvailableCars(dataConnect, getAvailableCarsVars);
 
-// Operation GetUserBookings:  For variables, look at type GetUserBookingsVars in ../index.d.ts
-const { data } = await GetUserBookings(dataConnect, getUserBookingsVars);
+// Operation GetUserBookings: 
+const { data } = await GetUserBookings(dataConnect);
 
 
 ```

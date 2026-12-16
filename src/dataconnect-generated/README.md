@@ -182,22 +182,22 @@ executeQuery(ref).then((response) => {
 ## GetUserBookings
 You can execute the `GetUserBookings` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
-getUserBookings(vars: GetUserBookingsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, GetUserBookingsVariables>;
+getUserBookings(options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, undefined>;
 
 interface GetUserBookingsRef {
   ...
   /* Allow users to create refs without passing in DataConnect */
-  (vars: GetUserBookingsVariables): QueryRef<GetUserBookingsData, GetUserBookingsVariables>;
+  (): QueryRef<GetUserBookingsData, undefined>;
 }
 export const getUserBookingsRef: GetUserBookingsRef;
 ```
 You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
 ```typescript
-getUserBookings(dc: DataConnect, vars: GetUserBookingsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, GetUserBookingsVariables>;
+getUserBookings(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, undefined>;
 
 interface GetUserBookingsRef {
   ...
-  (dc: DataConnect, vars: GetUserBookingsVariables): QueryRef<GetUserBookingsData, GetUserBookingsVariables>;
+  (dc: DataConnect): QueryRef<GetUserBookingsData, undefined>;
 }
 export const getUserBookingsRef: GetUserBookingsRef;
 ```
@@ -209,13 +209,7 @@ console.log(name);
 ```
 
 ### Variables
-The `GetUserBookings` query requires an argument of type `GetUserBookingsVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
-
-```typescript
-export interface GetUserBookingsVariables {
-  userId: UUIDString;
-}
-```
+The `GetUserBookings` query has no variables.
 ### Return Type
 Recall that executing the `GetUserBookings` query returns a `QueryPromise` that resolves to an object with a `data` property.
 
@@ -242,27 +236,21 @@ export interface GetUserBookingsData {
 
 ```typescript
 import { getDataConnect } from 'firebase/data-connect';
-import { connectorConfig, getUserBookings, GetUserBookingsVariables } from '@dataconnect/generated';
+import { connectorConfig, getUserBookings } from '@dataconnect/generated';
 
-// The `GetUserBookings` query requires an argument of type `GetUserBookingsVariables`:
-const getUserBookingsVars: GetUserBookingsVariables = {
-  userId: ..., 
-};
 
 // Call the `getUserBookings()` function to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
-const { data } = await getUserBookings(getUserBookingsVars);
-// Variables can be defined inline as well.
-const { data } = await getUserBookings({ userId: ..., });
+const { data } = await getUserBookings();
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
-const { data } = await getUserBookings(dataConnect, getUserBookingsVars);
+const { data } = await getUserBookings(dataConnect);
 
 console.log(data.bookings);
 
 // Or, you can use the `Promise` API.
-getUserBookings(getUserBookingsVars).then((response) => {
+getUserBookings().then((response) => {
   const data = response.data;
   console.log(data.bookings);
 });
@@ -272,21 +260,15 @@ getUserBookings(getUserBookingsVars).then((response) => {
 
 ```typescript
 import { getDataConnect, executeQuery } from 'firebase/data-connect';
-import { connectorConfig, getUserBookingsRef, GetUserBookingsVariables } from '@dataconnect/generated';
+import { connectorConfig, getUserBookingsRef } from '@dataconnect/generated';
 
-// The `GetUserBookings` query requires an argument of type `GetUserBookingsVariables`:
-const getUserBookingsVars: GetUserBookingsVariables = {
-  userId: ..., 
-};
 
 // Call the `getUserBookingsRef()` function to get a reference to the query.
-const ref = getUserBookingsRef(getUserBookingsVars);
-// Variables can be defined inline as well.
-const ref = getUserBookingsRef({ userId: ..., });
+const ref = getUserBookingsRef();
 
 // You can also pass in a `DataConnect` instance to the `QueryRef` function.
 const dataConnect = getDataConnect(connectorConfig);
-const ref = getUserBookingsRef(dataConnect, getUserBookingsVars);
+const ref = getUserBookingsRef(dataConnect);
 
 // Call `executeQuery()` on the reference to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
@@ -350,7 +332,7 @@ The `CreateBooking` mutation requires an argument of type `CreateBookingVariable
 
 ```typescript
 export interface CreateBookingVariables {
-  carId: Car_Key;
+  carId: UUIDString;
   startDate: DateString;
   endDate: DateString;
 }
@@ -474,7 +456,7 @@ Recall that executing the `CancelBooking` mutation returns a `MutationPromise` t
 The `data` property is an object of type `CancelBookingData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 ```typescript
 export interface CancelBookingData {
-  booking_delete?: Booking_Key | null;
+  booking_deleteMany: number;
 }
 ```
 ### Using `CancelBooking`'s action shortcut function
@@ -498,12 +480,12 @@ const { data } = await cancelBooking({ bookingId: ..., });
 const dataConnect = getDataConnect(connectorConfig);
 const { data } = await cancelBooking(dataConnect, cancelBookingVars);
 
-console.log(data.booking_delete);
+console.log(data.booking_deleteMany);
 
 // Or, you can use the `Promise` API.
 cancelBooking(cancelBookingVars).then((response) => {
   const data = response.data;
-  console.log(data.booking_delete);
+  console.log(data.booking_deleteMany);
 });
 ```
 
@@ -531,12 +513,12 @@ const ref = cancelBookingRef(dataConnect, cancelBookingVars);
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await executeMutation(ref);
 
-console.log(data.booking_delete);
+console.log(data.booking_deleteMany);
 
 // Or, you can use the `Promise` API.
 executeMutation(ref).then((response) => {
   const data = response.data;
-  console.log(data.booking_delete);
+  console.log(data.booking_deleteMany);
 });
 ```
 

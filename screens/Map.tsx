@@ -1,3 +1,4 @@
+import BottomBar from '@/components/bottom-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
@@ -10,11 +11,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import BottomBar from '@/components/bottom-bar';
-import { getAvailableCars } from '../src/services/bookingService';
-import { Car, RootStackParamList } from '../types';
+import '../firebaseConfig';
+import { GetAvailableCarsData, getAvailableCars } from '../src/dataconnect-generated';
+import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Map'>;
+type Car = GetAvailableCarsData['cars'][number];
 
 const markerPositions: { left: `${number}%`; top: `${number}%` }[] = [
   { left: '12%', top: '24%' },
@@ -26,6 +28,14 @@ const markerPositions: { left: `${number}%`; top: `${number}%` }[] = [
   { left: '43%', top: '19%' },
   { left: '48%', top: '82%' },
 ];
+
+const toDateString = (value: string | Date): string => {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value; // already 'YYYY-MM-DD', use as-is
+  }
+  const d = typeof value === 'string' ? new Date(value) : value;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 function toDateValue(date: Date) {
   const year = date.getFullYear();
@@ -64,7 +74,7 @@ export default function MapScreen({ route, navigation }: Props) {
   const location = route.params?.location?.trim() || 'Nørrebro, Copenhagen';
   const rentalDays = getRentalDays(startDate, endDate);
   const [cars, setCars] = useState<Car[]>([]);
-  const [selectedCarId, setSelectedCarId] = useState<number | null>(null);
+  const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const selectedCar = cars.find((car) => car.id === selectedCarId);
@@ -75,28 +85,23 @@ export default function MapScreen({ route, navigation }: Props) {
     setLoadError(false);
     setSelectedCarId(null);
 
-    getAvailableCars(startDate, endDate)
-      .then((availableCars) => {
-        if (active) setCars(availableCars);
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setLoadError(true);
-          console.error('Unable to load available map cars.', error);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+    getAvailableCars({
+      startDate: toDateString(startDate),
+      endDate: toDateString(endDate),
+    })
+      .then(({data}) => {setCars(data.cars)})
+      .catch((error) => {
+        console.error('Error fetching available cars:', error);
       });
-
-    return () => {
-      active = false;
-    };
-  }, [startDate, endDate]);
+  }, []);
 
   const openCarDetails = (car: Car) => {
     navigation.navigate('Booking_details', {
       carId: car.id,
+      model: car.model,
+      year: car.year,
+      color: car.color,
+      pricePerDay: car.pricePerDay,
       location,
       startDate,
       endDate,
@@ -152,7 +157,7 @@ export default function MapScreen({ route, navigation }: Props) {
             <Pressable
               key={car.id}
               accessibilityRole="button"
-              accessibilityLabel={`${car.pricePerDay} DKK per day, ${car.make} ${car.model}`}
+              accessibilityLabel={`${car.pricePerDay} DKK per day, ${car.model}`}
               accessibilityState={{ selected: isSelected }}
               onPress={() => setSelectedCarId(isSelected ? null : car.id)}
               style={[
@@ -188,7 +193,7 @@ export default function MapScreen({ route, navigation }: Props) {
         {selectedCar && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`View ${selectedCar.make} ${selectedCar.model} details`}
+            accessibilityLabel={`View  ${selectedCar.model} details`}
             onPress={() => openCarDetails(selectedCar)}
             style={({ pressed }) => [styles.previewCard, pressed && styles.previewPressed]}
           >
@@ -199,7 +204,7 @@ export default function MapScreen({ route, navigation }: Props) {
             />
             <View style={styles.previewContent}>
               <Text style={styles.carName} numberOfLines={1}>
-                {selectedCar.make} {selectedCar.model}
+                {selectedCar.model}
               </Text>
               <Text style={styles.carMeta}>
                 {selectedCar.year} · {selectedCar.color} · Available

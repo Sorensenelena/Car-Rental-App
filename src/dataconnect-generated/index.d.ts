@@ -16,7 +16,7 @@ export interface Booking_Key {
 }
 
 export interface CancelBookingData {
-  booking_delete?: Booking_Key | null;
+  booking_deleteMany: number;
 }
 
 export interface CancelBookingVariables {
@@ -33,7 +33,7 @@ export interface CreateBookingData {
 }
 
 export interface CreateBookingVariables {
-  carId: Car_Key;
+  carId: UUIDString;
   startDate: DateString;
   endDate: DateString;
 }
@@ -70,10 +70,6 @@ export interface GetUserBookingsData {
     startDate: DateString;
     endDate: DateString;
   } & Booking_Key)[];
-}
-
-export interface GetUserBookingsVariables {
-  userId: UUIDString;
 }
 
 interface CreateBookingRef {
@@ -114,13 +110,13 @@ export function getAvailableCars(dc: DataConnect, vars: GetAvailableCarsVariable
 
 interface GetUserBookingsRef {
   /* Allow users to create refs without passing in DataConnect */
-  (vars: GetUserBookingsVariables): QueryRef<GetUserBookingsData, GetUserBookingsVariables>;
+  (): QueryRef<GetUserBookingsData, undefined>;
   /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect, vars: GetUserBookingsVariables): QueryRef<GetUserBookingsData, GetUserBookingsVariables>;
+  (dc: DataConnect): QueryRef<GetUserBookingsData, undefined>;
   operationName: string;
 }
 export const getUserBookingsRef: GetUserBookingsRef;
 
-export function getUserBookings(vars: GetUserBookingsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, GetUserBookingsVariables>;
-export function getUserBookings(dc: DataConnect, vars: GetUserBookingsVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, GetUserBookingsVariables>;
+export function getUserBookings(options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, undefined>;
+export function getUserBookings(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetUserBookingsData, undefined>;
 
