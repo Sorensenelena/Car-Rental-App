@@ -4,6 +4,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../../types';
+import { useAuth } from '../../src/AuthContext';
 
 type Props = {
   activeTab?: 'map' | 'profile';
@@ -35,6 +36,7 @@ export default function BottomBar({ activeTab }: Props) {
   const route = useRoute();
   const mapIsActive = activeTab === 'map' || route.name === 'Map';
   const profileIsActive = activeTab === 'profile' || route.name === 'Profile';
+  const { user, initializing } = useAuth();
 
   const goBack = () => {
     if (navigation.canGoBack()) {
@@ -46,6 +48,18 @@ export default function BottomBar({ activeTab }: Props) {
 
   const openMap = () => {
     navigation.navigate('Map', getMapParams(route.params));
+  };
+
+  const goProfile = () => {
+    if (initializing) {
+      alert('Authentication is still initializing. Please wait a moment.');
+      return;
+    }
+    if (user?.isAnonymous) {
+      alert('Please log in or sign up to view profile.');
+      return;
+    }
+    navigation.navigate('Profile');
   };
 
   return (
@@ -79,7 +93,7 @@ export default function BottomBar({ activeTab }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Profile"
           accessibilityState={{ selected: profileIsActive }}
-          onPress={() => navigation.navigate('Profile')}
+          onPress={() => goProfile()}
           style={styles.sideButton}
         >
           <Ionicons

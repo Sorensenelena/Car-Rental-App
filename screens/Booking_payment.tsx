@@ -50,13 +50,13 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
   const { user, initializing } = useAuth();
 
   const ConfirmBooking = async () => {
-    if (!user) {
-      alert('User not authenticated. Please log in.');
-      return;
-    }
     if (initializing) {
       alert('Authentication is still initializing. Please wait a moment.');
       return;
+    }
+    if (!user?.isAnonymous) {
+      alert('Please log in or sign up to complete your booking.');
+      navigation.navigate('Login');
     }
     try{
       createBooking({

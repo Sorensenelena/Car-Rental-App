@@ -128,17 +128,18 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
             color={item.color}
             pricePerDay={item.pricePerDay}
             rentalDays={rentalDays}
-            onPress={() =>
-              navigation.navigate('Booking_details', {
-                carId: item.id,
-                model: item.model,
-                year: item.year,
-                color: item.color,
-                pricePerDay: item.pricePerDay,
-                location,
-                startDate,
-                endDate,
-              })
+            onPress={async () => {
+                navigation.navigate('Booking_details', {
+                  carId: item.id,
+                  model: item.model,
+                  year: item.year,
+                  color: item.color,
+                  pricePerDay: item.pricePerDay,
+                  location,
+                  startDate,
+                  endDate,
+                });
+              }
             }
           />
         )}

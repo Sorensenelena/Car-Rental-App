@@ -1,4 +1,9 @@
+import BrandMark from '@/components/brand-mark';
+import FeaturePill from '@/components/feature-pill';
+import HeroImage from '@/components/hero-image';
+import WelcomeActionButton from '@/components/welcome-action-button';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { signInAnonymously } from 'firebase/auth';
 import {
   ScrollView,
   StatusBar,
@@ -8,18 +13,32 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import BrandMark from '@/components/brand-mark';
-import FeaturePill from '@/components/feature-pill';
-import HeroImage from '@/components/hero-image';
-import WelcomeActionButton from '@/components/welcome-action-button';
+import { auth } from '../firebaseConfig';
 import { RootStackParamList } from '../types';
+import { useState } from 'react';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Start'>;
+
 
 export default function StartScreen({ navigation }: Props) {
   const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const heroHeight = Math.min(390, Math.max(220, height * 0.4));
+
+const [guestLoading, setGuestLoading] = useState(false);
+
+const continueAsGuest = async () => {
+  setGuestLoading(true);
+  try {
+    await signInAnonymously(auth);
+    navigation.replace('Home'); // replace so "back" doesn't return to the login screen
+  } catch (error: any) {
+    console.log(error);
+    alert('Guest sign-in failed: ' + (error.code ?? error.message));
+  } finally {
+    setGuestLoading(false);
+  }
+};
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
@@ -58,7 +77,7 @@ export default function StartScreen({ navigation }: Props) {
             <WelcomeActionButton
               title="Continue as guest  →"
               variant="link"
-              onPress={() => navigation.navigate('Home')}
+              onPress={() => continueAsGuest()}
             />
           </View>
         </View>

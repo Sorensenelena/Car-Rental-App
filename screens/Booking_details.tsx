@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../types';
+import { useAuth } from '@/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Booking_details'>;
 
@@ -37,6 +38,19 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
   const [isFavorite, setIsFavorite] = useState(false);
   const rentalDays = getRentalDays(startDate, endDate);
   const totalPrice = (pricePerDay ?? 0) * rentalDays;
+  const { user, initializing } = useAuth();
+
+  const CheckAuth = async (): Promise<boolean> => {
+    if (initializing) {
+      alert('Authentication is still initializing. Please wait a moment.');
+      return false;
+    }
+    if (user?.isAnonymous) {
+      alert('Please log in or sign up to book a car.');
+      return false;
+    }
+    return true;
+  }
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -141,7 +155,12 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
           </View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => navigation.navigate('BookingSummary', route.params)}
+            onPress={async () => {
+              const isAuthenticated = await CheckAuth();
+              if (isAuthenticated) {
+                navigation.navigate('BookingSummary', route.params);
+              }
+            }}
             style={styles.bookButton}
           >
             <Text style={styles.bookButtonText}>Book now</Text>

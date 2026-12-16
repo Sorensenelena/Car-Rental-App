@@ -5,6 +5,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { auth } from '../firebaseConfig';
+import { signOut } from 'firebase/auth';
 import { MOCK_ACCOUNT } from '../src/data/mock-account';
 import { RootStackParamList } from '../types';
 import { useAuth } from '../src/AuthContext';
@@ -48,15 +49,17 @@ export default function ProfileScreen({ navigation }: Props) {
   const openSection = (section: (typeof profileLinks)[number]['section']) => {
     navigation.navigate('ProfileSection', { section });
   };
+    const { user, initializing } = useAuth();
 
   const logOut = () => {
+    signOut(auth)
     navigation.reset({
       index: 0,
       routes: [{ name: 'Login' }],
     });
   };
 
-  const { user, initializing } = useAuth();
+
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
