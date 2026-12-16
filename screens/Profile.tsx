@@ -5,8 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomBar from '@/components/bottom-bar';
 import { MOCK_ACCOUNT } from '../src/data/mock-account';
 import { RootStackParamList } from '../types';
+import { auth } from '../firebaseConfig';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
+const user = auth.currentUser;
 
 const profileLinks = [
   {

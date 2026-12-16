@@ -32,7 +32,6 @@ export default function LoginScreen({ navigation }: Props) {
       alert('sign in failed ' + error.message);
       setLoginError('Incorrect email or password');
     }
-    
   }
 
   return (

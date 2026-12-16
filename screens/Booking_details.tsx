@@ -1,3 +1,4 @@
+import BottomBar from '@/components/bottom-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
@@ -11,13 +12,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import BottomBar from '@/components/bottom-bar';
-import carsData from '../src/data/cars.json';
-import { Car, RootStackParamList } from '../types';
+import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Booking_details'>;
-
-const cars = carsData as Car[];
 
 function formatDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -36,11 +33,10 @@ function getRentalDays(startDate: string, endDate: string) {
 }
 
 export default function BookingDetailsScreen({ route, navigation }: Props) {
-  const { carId, startDate, endDate } = route.params;
-  const car = cars.find((item) => item.id === carId);
+  const { carId, model, year, color, pricePerDay, location, startDate, endDate } = route.params;
   const [isFavorite, setIsFavorite] = useState(false);
   const rentalDays = getRentalDays(startDate, endDate);
-  const totalPrice = (car?.pricePerDay ?? 0) * rentalDays;
+  const totalPrice = (pricePerDay ?? 0) * rentalDays;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -53,7 +49,7 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {car ? (
+        (
           <>
             <View style={styles.hero}>
               <Image
@@ -67,7 +63,7 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
             </View>
 
             <View style={styles.titleRow}>
-              <Text style={styles.carTitle}>{car.make} {car.model}</Text>
+              <Text style={styles.carTitle}>{model}</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -83,18 +79,18 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
               </Pressable>
             </View>
             <Text style={styles.subtitle}>
-              {car.year} · {car.color}
+              {year} · {color}
             </Text>
 
             <View style={styles.specs}>
               <View style={styles.specCard}>
                 <Ionicons name="car-outline" size={18} color="#315E4A" />
-                <Text style={styles.specTitle}>{car.year}</Text>
+                <Text style={styles.specTitle}>{year}</Text>
                 <Text style={styles.specCaption}>Model year</Text>
               </View>
               <View style={styles.specCard}>
                 <Ionicons name="color-palette-outline" size={18} color="#315E4A" />
-                <Text style={styles.specTitle}>{car.color}</Text>
+                <Text style={styles.specTitle}>{color}</Text>
                 <Text style={styles.specCaption}>Exterior</Text>
               </View>
               <View style={styles.specCard}>
@@ -110,9 +106,9 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Vehicle details</Text>
-              <DetailRow label="Make and model" value={`${car.make} ${car.model}`} />
-              <DetailRow label="Model year" value={String(car.year)} />
-              <DetailRow label="Exterior color" value={car.color} />
+              <DetailRow label="Make and model" value={`${model}`} />
+              <DetailRow label="Model year" value={String(year)} />
+              <DetailRow label="Exterior color" value={String(color)} />
               <DetailRow label="Availability" value="Available for selected dates" />
             </View>
 
@@ -132,13 +128,13 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
               This car could not be found. Go back to your search and choose another result.
             </Text>
           </View>
-        )}
+        )
       </ScrollView>
 
-      {car && (
+      (
         <View style={styles.bookingBar}>
           <View style={styles.priceBlock}>
-            <Text style={styles.dailyPrice}>{car.pricePerDay} DKK / day</Text>
+            <Text style={styles.dailyPrice}>{pricePerDay} DKK / day</Text>
             <Text style={styles.totalPrice}>
               {totalPrice.toLocaleString('en-GB')} DKK total · {formatDate(startDate)}–{formatDate(endDate)}
             </Text>
@@ -151,7 +147,7 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
             <Text style={styles.bookButtonText}>Book now</Text>
           </Pressable>
         </View>
-      )}
+      )
 
       <BottomBar />
     </SafeAreaView>

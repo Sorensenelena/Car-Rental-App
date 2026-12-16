@@ -1,3 +1,5 @@
+import BookingProgress from '@/components/booking-progress';
+import BottomBar from '@/components/bottom-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
@@ -13,14 +15,13 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import BookingProgress from '@/components/booking-progress';
-import BottomBar from '@/components/bottom-bar';
-import carsData from '../src/data/cars.json';
-import { Car, RootStackParamList } from '../types';
+import '../firebaseConfig';
+import { auth } from '../firebaseConfig';
+import { createBooking } from '../src/dataconnect-generated';
+import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingPayment'>;
-
-const cars = carsData as Car[];
+const user = auth.currentUser;
 
 function formatShortDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -40,14 +41,32 @@ function getRentalDays(startDate: string, endDate: string) {
 }
 
 export default function BookingPaymentScreen({ route, navigation }: Props) {
-  const { carId, startDate, endDate, location } = route.params;
-  const car = cars.find((item) => item.id === carId);
+  const { carId, model, year, color, pricePerDay, location, startDate, endDate } = route.params;
   const rentalDays = getRentalDays(startDate, endDate);
-  const total = (car?.pricePerDay ?? 0) * rentalDays;
+  const total = (pricePerDay ?? 0) * rentalDays;
   const [name, setName] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [securityCode, setSecurityCode] = useState('');
+
+  const ConfirmBooking = async () => {
+    if (!user) {
+      alert('User not authenticated. Please log in.');
+      return;
+    }
+    try{
+      createBooking({
+        userId: user.uid,
+        carId: carId,
+        startDate: startDate,
+        endDate: endDate,
+      })
+      navigation.navigate('BookingConfirmed', route.params)
+    } catch(error: any) {
+      console.log(error)
+      alert('Booking failed ' + error.message);
+    }
+  }
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -68,7 +87,7 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
           <Text style={styles.title}>Make it a plan.</Text>
           <Text style={styles.subtitle}>Your weekend is just one step away.</Text>
 
-          {car ? (
+          (
             <View style={styles.bookingCard}>
               <View style={styles.carRow}>
                 <Image
@@ -77,8 +96,8 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
                   resizeMode="cover"
                 />
                 <View style={styles.carInfo}>
-                  <Text style={styles.carName}>{car.make} {car.model}</Text>
-                  <Text style={styles.carSubtitle}>{car.year} · {car.color}</Text>
+                  <Text style={styles.carName}>{model}</Text>
+                  <Text style={styles.carSubtitle}>{year} · {color}</Text>
                   <View style={styles.carMetaRow}>
                     <Ionicons name="flash" size={12} color="#315E4A" />
                     <Text style={styles.carMeta}>Electric car</Text>
@@ -94,7 +113,7 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
             <View style={styles.bookingCard}>
               <Text style={styles.carName}>Booking summary unavailable</Text>
             </View>
-          )}
+          )
 
           <View style={styles.paymentMethod}>
             <View style={styles.methodLabel}>
@@ -177,7 +196,7 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
 
           <Pressable
             accessibilityRole="button"
-            onPress={() => navigation.navigate('BookingConfirmed', route.params)}
+            onPress={() => ConfirmBooking()}
             style={styles.payButton}
           >
             <Text style={styles.payButtonText}>

@@ -10,12 +10,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookingProgress from '@/components/booking-progress';
 import BottomBar from '@/components/bottom-bar';
-import carsData from '../src/data/cars.json';
-import { Car, RootStackParamList } from '../types';
+import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingConfirmed'>;
-
-const cars = carsData as Car[];
 
 function formatLongDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -36,11 +33,10 @@ function getRentalDays(startDate: string, endDate: string) {
 }
 
 export default function BookingConfirmedScreen({ route }: Props) {
-  const { carId, startDate, endDate, location } = route.params;
-  const car = cars.find((item) => item.id === carId);
+  const {  carId, model, year, color, pricePerDay, location, startDate, endDate  } = route.params;
   const pickupLocation = location?.trim() ?? '';
   const rentalDays = getRentalDays(startDate, endDate);
-  const total = (car?.pricePerDay ?? 0) * rentalDays;
+  const total = (pricePerDay ?? 0) * rentalDays;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -62,7 +58,7 @@ export default function BookingConfirmedScreen({ route }: Props) {
           This is a demo receipt. No payment was taken and no booking was saved.
         </Text>
 
-        {car ? (
+        (
           <View style={styles.receiptCard}>
             <View style={styles.receiptHeader}>
               <Text style={styles.receiptLabel}>DEMO RECEIPT</Text>
@@ -76,8 +72,8 @@ export default function BookingConfirmedScreen({ route }: Props) {
                 resizeMode="cover"
               />
               <View style={styles.carInfo}>
-                <Text style={styles.carName}>{car.make} {car.model}</Text>
-                <Text style={styles.carSubtitle}>{car.year} · {car.color}</Text>
+                <Text style={styles.carName}>{model}</Text>
+                <Text style={styles.carSubtitle}>{year} · {color}</Text>
                 <View style={styles.metaRow}>
                   <Ionicons name="flash" size={12} color="#315E4A" />
                   <Text style={styles.carMeta}>Electric car</Text>
@@ -115,7 +111,7 @@ export default function BookingConfirmedScreen({ route }: Props) {
           <View style={styles.receiptCard}>
             <Text style={styles.carName}>Receipt preview unavailable</Text>
           </View>
-        )}
+        )
 
         <View style={styles.nextStep}>
           <Ionicons name="key-outline" size={18} color="#315E4A" />

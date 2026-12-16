@@ -11,12 +11,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookingProgress from '@/components/booking-progress';
 import BottomBar from '@/components/bottom-bar';
-import carsData from '../src/data/cars.json';
-import { Car, RootStackParamList } from '../types';
+import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingSummary'>;
-
-const cars = carsData as Car[];
 
 function formatLongDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -37,11 +34,10 @@ function getRentalDays(startDate: string, endDate: string) {
 }
 
 export default function BookingSummaryScreen({ route, navigation }: Props) {
-  const { carId, startDate, endDate, location } = route.params;
+  const { carId, model, year, color, pricePerDay, location, startDate, endDate } = route.params;
   const pickupLocation = location?.trim() ?? '';
-  const car = cars.find((item) => item.id === carId);
   const rentalDays = getRentalDays(startDate, endDate);
-  const rentalTotal = (car?.pricePerDay ?? 0) * rentalDays;
+  const rentalTotal = (pricePerDay ?? 0) * rentalDays;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -55,7 +51,7 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
       >
         <BookingProgress activeStep={1} />
 
-        {car ? (
+        (
           <>
             <Text style={styles.title}>The good details.</Text>
             <Text style={styles.subtitle}>One last look before we make it yours.</Text>
@@ -68,8 +64,8 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
                   resizeMode="cover"
                 />
                 <View style={styles.carInfo}>
-                  <Text style={styles.carName}>{car.make} {car.model}</Text>
-                  <Text style={styles.carSubtitle}>{car.year} · {car.color}</Text>
+                  <Text style={styles.carName}> {model}</Text>
+                  <Text style={styles.carSubtitle}>{year} · {color}</Text>
                   <View style={styles.ratingRow}>
                     <Ionicons name="flash" size={13} color="#315E4A" />
                     <Text style={styles.carMeta}>Electric car</Text>
@@ -106,7 +102,7 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
 
             <View style={styles.priceSection}>
               <PriceRow
-                label={`${car.pricePerDay} DKK × ${rentalDays} ${rentalDays === 1 ? 'day' : 'days'}`}
+                label={`${pricePerDay} DKK × ${rentalDays} ${rentalDays === 1 ? 'day' : 'days'}`}
                 value={`${rentalTotal.toLocaleString('en-GB')} DKK`}
               />
               <View style={styles.separator} />
@@ -136,7 +132,7 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
               Go back and select a car from your search results.
             </Text>
           </View>
-        )}
+        )
       </ScrollView>
 
       <BottomBar />
