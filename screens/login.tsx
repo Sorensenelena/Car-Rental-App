@@ -2,6 +2,7 @@ import AuthScreenHeader from '@/components/auth-screen-header';
 import AuthTextField from '@/components/auth-text-field';
 import BrandMark from '@/components/brand-mark';
 import WelcomeActionButton from '@/components/welcome-action-button';
+import { MOCK_ACCOUNT } from '../src/data/mock-account';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
@@ -101,7 +102,7 @@ export default function LoginScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>New to løv?</Text>
+          <Text style={styles.footerText}>New to GreenRide?</Text>
           <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Signup')}>
             <Text style={styles.footerLink}>Sign up</Text>
           </Pressable>
