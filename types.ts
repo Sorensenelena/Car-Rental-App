@@ -4,7 +4,7 @@ export type RootStackParamList = {
   Profile: undefined;
   Map: { location?: string; startDate?: string; endDate?: string } | undefined;
   SearchResults: { location: string; startDate: string; endDate: string };
-  Booking_details: { carId: number; startDate: string; endDate: string; location?: string };
+  Booking_details: { carId: string; startDate: string; endDate: string; location?: string };
   BookingSummary: { carId: number; startDate: string; endDate: string; location?: string };
   BookingPayment: { carId: number; startDate: string; endDate: string; location?: string };
   BookingConfirmed: { carId: number; startDate: string; endDate: string; location?: string };

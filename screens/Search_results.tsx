@@ -1,3 +1,5 @@
+import BottomBar from '@/components/bottom-bar';
+import ElectricCarResultCard from '@/components/electric-car-result-card';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
@@ -9,13 +11,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import BottomBar from '@/components/bottom-bar';
-import ElectricCarResultCard from '@/components/electric-car-result-card';
-import { getAvailableCars } from '../src/services/bookingService';
-import { Car, RootStackParamList } from '../types';
-import { RootStackParamList } from '../types';
-import { GetAvailableCarsData, getAvailableCars } from '../src/dataconnect-generated';
 import '../firebaseConfig';
+import { GetAvailableCarsData, getAvailableCars } from '../src/dataconnect-generated';
+import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SearchResults'>;
 type Car = GetAvailableCarsData['cars'][number];
@@ -73,7 +71,7 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
 
       <FlatList
         data={cars}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(car) => car.id}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View>
@@ -125,7 +123,10 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
         }
         renderItem={({ item }) => (
           <ElectricCarResultCard
-            car={item}
+            model={item.model}
+            year={item.year}
+            color={item.color}
+            pricePerDay={item.pricePerDay}
             rentalDays={rentalDays}
             onPress={() =>
               navigation.navigate('Booking_details', {

@@ -1,18 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Car } from '../../types';
 
 type Props = {
-  car: Car;
+  model: string;
+  year: number | null | undefined;
+  color: string | null | undefined;
+  pricePerDay: number;
   rentalDays: number;
   onPress: () => void;
 };
 
-export default function ElectricCarResultCard({ car, rentalDays, onPress }: Props) {
+export default function ElectricCarResultCard({ model, year, color, pricePerDay, rentalDays, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${car.make} ${car.model}, ${car.pricePerDay} DKK per day`}
+      accessibilityLabel={`${model}, ${pricePerDay} DKK per day`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
@@ -24,20 +26,20 @@ export default function ElectricCarResultCard({ car, rentalDays, onPress }: Prop
         />
         <View style={styles.details}>
           <Text style={styles.title} numberOfLines={1}>
-            {car.make} {car.model}
+            {model}
           </Text>
           <View style={styles.detailRow}>
             <Ionicons name="flash" size={12} color="#315E4A" />
-            <Text style={styles.detailText}>{car.year} · {car.color}</Text>
+            <Text style={styles.detailText}>{year} · {color || 'Color not specified'}</Text>
           </View>
           <Text style={styles.availability}>Available for your dates</Text>
         </View>
       </View>
       <View style={styles.priceRow}>
         <Text style={styles.totalPrice}>
-          {car.pricePerDay * rentalDays} DKK total · {rentalDays} {rentalDays === 1 ? 'day' : 'days'}
+          {pricePerDay * rentalDays} DKK total · {rentalDays} {rentalDays === 1 ? 'day' : 'days'}
         </Text>
-        <Text style={styles.dailyPrice}>{car.pricePerDay} DKK / day</Text>
+        <Text style={styles.dailyPrice}>{pricePerDay} DKK / day</Text>
       </View>
     </Pressable>
   );

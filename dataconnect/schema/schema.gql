@@ -2,6 +2,7 @@ type Car @table(name: "cars", key: "id") {
   id: UUID! @default(expr: "uuidV4()")
   serial: Int!
   model: String!
+  year: Int
   location: String
   pricePerDay: Float!
   color: String

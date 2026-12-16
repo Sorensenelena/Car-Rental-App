@@ -44,6 +44,7 @@ export interface GetAvailableCarsData {
     id: UUIDString;
     serial: number;
     model: string;
+    year?: number | null;
     location?: string | null;
     pricePerDay: number;
     color?: string | null;
@@ -62,6 +63,7 @@ export interface GetUserBookingsData {
       id: UUIDString;
       serial: number;
       model: string;
+      year?: number | null;
       location?: string | null;
       pricePerDay: number;
       color?: string | null;

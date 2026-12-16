@@ -171,6 +171,15 @@ extend type Car {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Car.serial", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Car` table where the `year` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  year_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Car.year", purpose: QUERY_COUNT)
+  """
   ✨ Sum the `pricePerDay` field in the `Car` table.
   """
   pricePerDay_sum(
@@ -188,6 +197,15 @@ extend type Car {
     """
     distinct: Boolean = false
   ): Int @fdc_generated(from: "Car.serial", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `year` field in the `Car` table.
+  """
+  year_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "Car.year", purpose: QUERY_SUM)
   """
   ✨ Average the `pricePerDay` field in the `Car` table.
   """
@@ -207,6 +225,15 @@ extend type Car {
     distinct: Boolean = false
   ): Float @fdc_generated(from: "Car.serial", purpose: QUERY_AVG)
   """
+  ✨ Average the `year` field in the `Car` table.
+  """
+  year_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Car.year", purpose: QUERY_AVG)
+  """
   ✨ Minimum of the `pricePerDay` field in the `Car` table.
   """
   pricePerDay_min: Float @fdc_generated(from: "Car.pricePerDay", purpose: QUERY_MIN)
@@ -215,6 +242,10 @@ extend type Car {
   """
   serial_min: Int @fdc_generated(from: "Car.serial", purpose: QUERY_MIN)
   """
+  ✨ Minimum of the `year` field in the `Car` table.
+  """
+  year_min: Int @fdc_generated(from: "Car.year", purpose: QUERY_MIN)
+  """
   ✨ Maximum of the `pricePerDay` field in the `Car` table.
   """
   pricePerDay_max: Float @fdc_generated(from: "Car.pricePerDay", purpose: QUERY_MAX)
@@ -222,6 +253,10 @@ extend type Car {
   ✨ Maximum of the `serial` field in the `Car` table.
   """
   serial_max: Int @fdc_generated(from: "Car.serial", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `year` field in the `Car` table.
+  """
+  year_max: Int @fdc_generated(from: "Car.year", purpose: QUERY_MAX)
   """
   A generated field that is used for caching results in SDKs.
   """
