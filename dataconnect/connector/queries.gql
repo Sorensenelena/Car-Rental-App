@@ -1,0 +1,39 @@
+query GetAvailableCars($startDate: Date!, $endDate: Date!) @auth(level: PUBLIC) {
+  cars(
+    where: {
+      _not: {
+        bookings_on_carId: {
+          exist: {
+            startDate: { le: $endDate }
+            endDate: { ge: $startDate }
+          }
+        }
+      }
+    }
+  ) {
+    id
+    serial
+    model
+    year
+    location
+    pricePerDay
+    color
+  }
+}
+
+query GetUserBookings($userId: UUID @retired(reason: "not used")) @auth(level: USER){
+    bookings (where: {userId: {eq_expr: "auth.uid"}}) {
+        id
+        carId {
+            id
+            serial
+            model
+            year
+            location
+            pricePerDay
+            color
+        }
+        startDate
+        endDate
+    }
+}

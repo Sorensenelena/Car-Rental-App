@@ -43,3 +43,10 @@ example
 # generated native folders
 /ios
 /android
+
+# firebase
+.firebase/
+dataconnect/.dataconnect/pgliteData/pg17
+dataconnect-debug.log
+firebase-debug.log
+pglite-debug.log
