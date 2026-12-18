@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../src/AuthContext';
 import { MOCK_ACCOUNT } from '../src/data/mock-account';
 import { cancelBooking, getUserBookings, GetUserBookingsData } from '../src/dataconnect-generated';
+import { loadCache, saveCache } from '../src/services/cache';
 import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProfileSection'>;
@@ -53,8 +54,6 @@ const formatDate = (s: string) =>
     year: 'numeric',
   });
 
-  
-
 const tripRows = (b: Booking, heading: string, cancellable = false): Row[] => [
   {
     label: heading,
@@ -75,50 +74,60 @@ export default function ProfileSectionScreen({ route, navigation }: Props) {
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   const handleCancel = async (bookingId: string) => {
-  const booking = bookings.find((b) => b.id === bookingId);
-  const ok = await confirmAsync(
-    'Cancel booking?',
-    booking
-      ? `${booking.carId.model}, ${formatDate(booking.startDate)} – ${formatDate(booking.endDate)}`
-      : 'This cannot be undone.'
-  );
-  if (!ok) return;
+    const booking = bookings.find((b) => b.id === bookingId);
+    const ok = await confirmAsync(
+      'Cancel booking?',
+      booking
+        ? `${booking.carId.model}, ${formatDate(booking.startDate)} – ${formatDate(booking.endDate)}`
+        : 'This cannot be undone.'
+    );
+    if (!ok) return;
 
-  setCancellingId(bookingId);
-  try {
-    const { data } = await cancelBooking({ bookingId });
-    if (data.booking_deleteMany === 0) {
-      notify('Not cancelled', 'This booking could not be found.');
-      return;
+    setCancellingId(bookingId);
+    try {
+      const { data } = await cancelBooking({ bookingId });
+      if (data.booking_deleteMany === 0) {
+        notify('Not cancelled', 'This booking could not be found.');
+        return;
+      }
+      const remaining = bookings.filter((b) => b.id !== bookingId);
+      setBookings(remaining);
+      if (user) saveCache(`bookings-${user.uid}`, remaining);
+    } catch (e: any) {
+      notify('Something went wrong', 'Could not cancel the booking. Please check your connection and try again.');
+    } finally {
+      setCancellingId(null);
     }
-    setBookings((prev) => prev.filter((b) => b.id !== bookingId));
-  } catch (e: any) {
-    notify('Something went wrong', e.message ?? 'Could not cancel the booking.');
-  } finally {
-    setCancellingId(null);
-  }
-};
-
+  };
 
   // Redirect only once Firebase has finished restoring the session
   useEffect(() => {
     if (!initializing && !user) navigation.replace('Login');
   }, [initializing, user, navigation]);
 
-  // Load bookings only for the trips section
+  // Load bookings only for the trips section (saved locally for offline use, NFR-K1)
   useEffect(() => {
     if (section !== 'trips' || !user) return;
 
     let cancelled = false;
+    const cacheKey = `bookings-${user.uid}`;
     setLoadingTrips(true);
     setTripsError(null);
 
     getUserBookings()
       .then(({ data }) => {
-        if (!cancelled) setBookings(data.bookings);
+        if (cancelled) return;
+        setBookings(data.bookings);
+        saveCache(cacheKey, data.bookings);
       })
-      .catch((e) => {
-        if (!cancelled) setTripsError(e.message);
+      .catch(async () => {
+        const cached = await loadCache<Booking[]>(cacheKey);
+        if (cancelled) return;
+        if (cached) {
+          setBookings(cached);
+        } else {
+          setTripsError('No internet connection. Your trips will show when you are back online.');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoadingTrips(false);
@@ -226,31 +235,32 @@ export default function ProfileSectionScreen({ route, navigation }: Props) {
         <View style={styles.infoCard}>
           {content.rows.map((row, index) => (
             <View
-  key={`${row.label}-${index}`}
-  style={[styles.infoRow, index === content.rows.length - 1 && styles.lastInfoRow]}>
-          <View style={styles.rowHeader}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>{row.label}</Text>
-              <Text style={styles.value}>{row.value ?? 'Not Available'}</Text>
-            </View>
+              key={`${row.label}-${index}`}
+              style={[styles.infoRow, index === content.rows.length - 1 && styles.lastInfoRow]}
+            >
+              <View style={styles.rowHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.label}>{row.label}</Text>
+                  <Text style={styles.value}>{row.value ?? 'Not Available'}</Text>
+                </View>
 
-            {row.cancelBookingId && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Cancel booking for ${row.value}`}
-                disabled={cancellingId !== null}
-                onPress={() => handleCancel(row.cancelBookingId!)}
-                style={[styles.cancelButton, cancellingId !== null && { opacity: 0.5 }]}
-              >
-                {cancellingId === row.cancelBookingId ? (
-                  <ActivityIndicator size="small" color="#B42318" />
-                ) : (
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                {row.cancelBookingId && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Cancel booking for ${row.value}`}
+                    disabled={cancellingId !== null}
+                    onPress={() => handleCancel(row.cancelBookingId!)}
+                    style={[styles.cancelButton, cancellingId !== null && { opacity: 0.5 }]}
+                  >
+                    {cancellingId === row.cancelBookingId ? (
+                      <ActivityIndicator size="small" color="#B42318" />
+                    ) : (
+                      <Text style={styles.cancelButtonText}>Cancel</Text>
+                    )}
+                  </Pressable>
                 )}
-              </Pressable>
-            )}
-          </View>
-        </View>
+              </View>
+            </View>
           ))}
         </View>
       </ScrollView>
@@ -356,22 +366,22 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   rowHeader: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 12,
-},
-cancelButton: {
-  paddingVertical: 6,
-  paddingHorizontal: 12,
-  borderRadius: 8,
-  borderWidth: 1,
-  borderColor: '#B42318',
-  minWidth: 72,
-  alignItems: 'center',
-},
-cancelButtonText: {
-  color: '#B42318',
-  fontWeight: '600',
-  fontSize: 13,
-},
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  cancelButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#B42318',
+    minWidth: 72,
+    alignItems: 'center',
+  },
+  cancelButtonText: {
+    color: '#B42318',
+    fontWeight: '600',
+    fontSize: 13,
+  },
 });
