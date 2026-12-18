@@ -1,5 +1,7 @@
 import BottomBar from '@/components/bottom-bar';
+import ConnectivityNotice from '@/components/connectivity-notice';
 import ElectricCarResultCard from '@/components/electric-car-result-card';
+import { loadCache, saveCache, withTimeout } from '@/services/cache';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
@@ -33,6 +35,7 @@ function getRentalDays(startDate: string, endDate: string) {
   const duration = Math.ceil((end.getTime() - start.getTime()) / 86400000);
   return Number.isFinite(duration) && duration > 0 ? duration : 1;
 }
+
 const toDateString = (value: string | Date): string => {
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return value; // already 'YYYY-MM-DD', use as-is
@@ -46,17 +49,28 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [offline, setOffline] = useState(false);
   const rentalDays = getRentalDays(startDate, endDate);
 
   useEffect(() => {
-    getAvailableCars({
-      startDate: toDateString(startDate),
-      endDate: toDateString(endDate),
-    })
-      .then(({data}) => {setCars(data.cars)})
-      .catch((error) => {
+    withTimeout(
+      getAvailableCars({
+        startDate: toDateString(startDate),
+        endDate: toDateString(endDate),
+      })
+    )
+      .then(({ data }) => {
+        setCars(data.cars);
+        saveCache('cars', data.cars);
+      })
+      .catch(async (error) => {
         console.error('Error fetching available cars:', error);
-      });
+        const cached = await loadCache<Car[]>('cars');
+        if (cached) setCars(cached);
+        else setLoadError(true);
+        setOffline(true);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const dateRange = `${formatDate(startDate)}–${formatDate(endDate)} · ${rentalDays} ${
@@ -75,6 +89,7 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View>
+            {offline && <ConnectivityNotice />}
             <View style={styles.searchSummary}>
               <Ionicons name="search" size={20} color="#17221F" />
               <View style={styles.searchCopy}>
@@ -128,19 +143,18 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
             color={item.color}
             pricePerDay={item.pricePerDay}
             rentalDays={rentalDays}
-            onPress={async () => {
-                navigation.navigate('Booking_details', {
-                  carId: item.id,
-                  model: item.model,
-                  year: item.year,
-                  color: item.color,
-                  pricePerDay: item.pricePerDay,
-                  location,
-                  startDate,
-                  endDate,
-                });
-              }
-            }
+            onPress={() => {
+              navigation.navigate('Booking_details', {
+                carId: item.id,
+                model: item.model,
+                year: item.year,
+                color: item.color,
+                pricePerDay: item.pricePerDay,
+                location,
+                startDate,
+                endDate,
+              });
+            }}
           />
         )}
       />
