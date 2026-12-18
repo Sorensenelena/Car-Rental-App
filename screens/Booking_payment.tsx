@@ -1,5 +1,6 @@
 import BookingProgress from '@/components/booking-progress';
 import BottomBar from '@/components/bottom-bar';
+import { withTimeout } from '@/services/cache';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
@@ -47,6 +48,7 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [securityCode, setSecurityCode] = useState('');
+  const [paying, setPaying] = useState(false);
   const { user, initializing } = useAuth();
 
   const ConfirmBooking = async () => {
@@ -54,22 +56,30 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
       alert('Authentication is still initializing. Please wait a moment.');
       return;
     }
-    if (!user?.isAnonymous) {
+    // Guests (anonymous) and logged-out users must log in before booking
+    if (!user || user.isAnonymous) {
       alert('Please log in or sign up to complete your booking.');
       navigation.navigate('Login');
+      return;
     }
-    try{
-      createBooking({
-        carId: carId,
-        startDate: startDate,
-        endDate: endDate,
-      })
-      navigation.navigate('BookingConfirmed', route.params)
-    } catch(error: any) {
-      console.log(error)
-      alert('Booking failed ' + error.message);
+
+    setPaying(true);
+    try {
+      await withTimeout(
+        createBooking({
+          carId: carId,
+          startDate: startDate,
+          endDate: endDate,
+        })
+      );
+      navigation.navigate('BookingConfirmed', route.params);
+    } catch (error: any) {
+      console.log(error);
+      alert('Booking failed. Please check your internet connection and try again.');
+    } finally {
+      setPaying(false);
     }
-  }
+  };
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -90,33 +100,27 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
           <Text style={styles.title}>Make it a plan.</Text>
           <Text style={styles.subtitle}>Your weekend is just one step away.</Text>
 
-          (
-            <View style={styles.bookingCard}>
-              <View style={styles.carRow}>
-                <Image
-                  source={require('../assets/images/placeholder.png')}
-                  style={styles.carImage}
-                  resizeMode="cover"
-                />
-                <View style={styles.carInfo}>
-                  <Text style={styles.carName}>{model}</Text>
-                  <Text style={styles.carSubtitle}>{year} · {color}</Text>
-                  <View style={styles.carMetaRow}>
-                    <Ionicons name="flash" size={12} color="#315E4A" />
-                    <Text style={styles.carMeta}>Electric car</Text>
-                  </View>
+          <View style={styles.bookingCard}>
+            <View style={styles.carRow}>
+              <Image
+                source={require('../assets/images/placeholder.png')}
+                style={styles.carImage}
+                resizeMode="cover"
+              />
+              <View style={styles.carInfo}>
+                <Text style={styles.carName}>{model}</Text>
+                <Text style={styles.carSubtitle}>{year} · {color}</Text>
+                <View style={styles.carMetaRow}>
+                  <Ionicons name="flash" size={12} color="#315E4A" />
+                  <Text style={styles.carMeta}>Electric car</Text>
                 </View>
               </View>
-              <Text style={styles.dateSummary}>
-                {formatShortDate(startDate)} – {formatShortDate(endDate)}
-                {location?.trim() ? ` · ${location.trim()}` : ''}
-              </Text>
             </View>
-          ) : (
-            <View style={styles.bookingCard}>
-              <Text style={styles.carName}>Booking summary unavailable</Text>
-            </View>
-          )
+            <Text style={styles.dateSummary}>
+              {formatShortDate(startDate)} – {formatShortDate(endDate)}
+              {location?.trim() ? ` · ${location.trim()}` : ''}
+            </Text>
+          </View>
 
           <View style={styles.paymentMethod}>
             <View style={styles.methodLabel}>
@@ -199,11 +203,12 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
 
           <Pressable
             accessibilityRole="button"
+            disabled={paying}
             onPress={() => ConfirmBooking()}
-            style={styles.payButton}
+            style={[styles.payButton, paying && { opacity: 0.6 }]}
           >
             <Text style={styles.payButtonText}>
-              Pay {total.toLocaleString('en-GB')} DKK &amp; book
+              {paying ? 'Booking…' : `Pay ${total.toLocaleString('en-GB')} DKK & book`}
             </Text>
           </Pressable>
         </ScrollView>
