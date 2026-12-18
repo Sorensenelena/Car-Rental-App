@@ -4,14 +4,18 @@ mutation CreateBooking($carId: UUID!, $startDate: Date!, $endDate: Date!) @auth(
         carIdId: $carId
         startDate: $startDate
         endDate: $endDate
+        status: confirmed
     })
 }
 
 mutation CancelBooking($bookingId: UUID!) @auth(level: USER) {
-  booking_deleteMany(
-    where: {
-      id: { eq: $bookingId }
-      userId: { eq_expr: "auth.uid" }
+  booking_delete: booking_update(
+    first: {
+      where: {
+        id: { eq: $bookingId }
+        userId: { eq_expr: "auth.uid" }
+      }
     }
+    data: { status: cancelled }
   )
 }

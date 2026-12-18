@@ -60,7 +60,7 @@ const continueAsGuest = async () => {
             Less footprint.{'\n'}More adventure.
           </Text>
           <Text style={styles.description}>
-            Rent an electric car from someone nearby. Your next good day starts here.
+            Your next good day starts here.
           </Text>
 
           <View style={styles.actions}>

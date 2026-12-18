@@ -229,6 +229,7 @@ export interface GetUserBookingsData {
     } & Car_Key;
     startDate: DateString;
     endDate: DateString;
+    status: BookingStatus;
   } & Booking_Key)[];
 }
 ```
@@ -456,7 +457,7 @@ Recall that executing the `CancelBooking` mutation returns a `MutationPromise` t
 The `data` property is an object of type `CancelBookingData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 ```typescript
 export interface CancelBookingData {
-  booking_deleteMany: number;
+  booking_delete?: Booking_Key | null;
 }
 ```
 ### Using `CancelBooking`'s action shortcut function
@@ -480,12 +481,12 @@ const { data } = await cancelBooking({ bookingId: ..., });
 const dataConnect = getDataConnect(connectorConfig);
 const { data } = await cancelBooking(dataConnect, cancelBookingVars);
 
-console.log(data.booking_deleteMany);
+console.log(data.booking_delete);
 
 // Or, you can use the `Promise` API.
 cancelBooking(cancelBookingVars).then((response) => {
   const data = response.data;
-  console.log(data.booking_deleteMany);
+  console.log(data.booking_delete);
 });
 ```
 
@@ -513,12 +514,12 @@ const ref = cancelBookingRef(dataConnect, cancelBookingVars);
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await executeMutation(ref);
 
-console.log(data.booking_deleteMany);
+console.log(data.booking_delete);
 
 // Or, you can use the `Promise` API.
 executeMutation(ref).then((response) => {
   const data = response.data;
-  console.log(data.booking_deleteMany);
+  console.log(data.booking_delete);
 });
 ```
 

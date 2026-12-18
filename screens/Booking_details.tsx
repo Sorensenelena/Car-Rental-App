@@ -1,4 +1,5 @@
 import BottomBar from '@/components/bottom-bar';
+import { getCarImageSource } from '@/components/car-image-source';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
@@ -14,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../types';
 import { useAuth } from '@/AuthContext';
+import GuestAuthPrompt from '@/components/guest-auth-prompt';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Booking_details'>;
 
@@ -36,17 +38,26 @@ function getRentalDays(startDate: string, endDate: string) {
 export default function BookingDetailsScreen({ route, navigation }: Props) {
   const { carId, model, year, color, pricePerDay, location, startDate, endDate } = route.params;
   const [isFavorite, setIsFavorite] = useState(false);
+  const [authPrompt, setAuthPrompt] = useState<{ title: string; message: string; showSignInActions: boolean } | null>(null);
   const rentalDays = getRentalDays(startDate, endDate);
   const totalPrice = (pricePerDay ?? 0) * rentalDays;
   const { user, initializing } = useAuth();
 
-  const CheckAuth = async (): Promise<boolean> => {
+  const CheckAuth = (): boolean => {
     if (initializing) {
-      alert('Authentication is still initializing. Please wait a moment.');
+      setAuthPrompt({
+        title: 'Please wait',
+        message: 'Authentication is still initializing. Please wait a moment.',
+        showSignInActions: false,
+      });
       return false;
     }
-    if (user?.isAnonymous) {
-      alert('Please log in or sign up to book a car.');
+    if (!user || user.isAnonymous) {
+      setAuthPrompt({
+        title: 'Sign in to book',
+        message: 'Please log in or sign up to book a car.',
+        showSignInActions: true,
+      });
       return false;
     }
     return true;
@@ -63,11 +74,11 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        (
+        {carId ? (
           <>
             <View style={styles.hero}>
               <Image
-                source={require('../assets/images/placeholder.png')}
+                source={getCarImageSource(model, carId)}
                 style={styles.heroImage}
                 resizeMode="cover"
               />
@@ -142,33 +153,47 @@ export default function BookingDetailsScreen({ route, navigation }: Props) {
               This car could not be found. Go back to your search and choose another result.
             </Text>
           </View>
-        )
+        )}
       </ScrollView>
 
-      (
-        <View style={styles.bookingBar}>
-          <View style={styles.priceBlock}>
-            <Text style={styles.dailyPrice}>{pricePerDay} DKK / day</Text>
-            <Text style={styles.totalPrice}>
-              {totalPrice.toLocaleString('en-GB')} DKK total · {formatDate(startDate)}–{formatDate(endDate)}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={async () => {
-              const isAuthenticated = await CheckAuth();
-              if (isAuthenticated) {
-                navigation.navigate('BookingSummary', route.params);
-              }
-            }}
-            style={styles.bookButton}
-          >
-            <Text style={styles.bookButtonText}>Book now</Text>
-          </Pressable>
+      <View style={styles.bookingBar}>
+        <View style={styles.priceBlock}>
+          <Text style={styles.dailyPrice}>{pricePerDay} DKK / day</Text>
+          <Text style={styles.totalPrice}>
+            {totalPrice.toLocaleString('en-GB')} DKK total · {formatDate(startDate)}–{formatDate(endDate)}
+          </Text>
         </View>
-      )
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            const isAuthenticated = CheckAuth();
+            if (isAuthenticated) {
+              navigation.navigate('BookingSummary', route.params);
+            }
+          }}
+          style={styles.bookButton}
+        >
+          <Text style={styles.bookButtonText}>Book now</Text>
+        </Pressable>
+      </View>
 
       <BottomBar />
+
+      <GuestAuthPrompt
+        visible={authPrompt !== null}
+        title={authPrompt?.title ?? ''}
+        message={authPrompt?.message ?? ''}
+        showSignInActions={authPrompt?.showSignInActions ?? false}
+        onClose={() => setAuthPrompt(null)}
+        onSignIn={() => {
+          setAuthPrompt(null);
+          navigation.navigate('Login');
+        }}
+        onSignUp={() => {
+          setAuthPrompt(null);
+          navigation.navigate('Signup');
+        }}
+      />
     </SafeAreaView>
   );
 }

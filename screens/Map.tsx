@@ -1,7 +1,10 @@
 import BottomBar from '@/components/bottom-bar';
+import { getCarImageSource } from '@/components/car-image-source';
 import { Ionicons } from '@expo/vector-icons';
+import { QueryFetchPolicy } from 'firebase/data-connect';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -79,21 +82,34 @@ export default function MapScreen({ route, navigation }: Props) {
   const [loadError, setLoadError] = useState(false);
   const selectedCar = cars.find((car) => car.id === selectedCarId);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setLoadError(false);
-    setSelectedCarId(null);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setLoading(true);
+      setLoadError(false);
+      setSelectedCarId(null);
+      setCars([]);
 
-    getAvailableCars({
-      startDate: toDateString(startDate),
-      endDate: toDateString(endDate),
-    })
-      .then(({data}) => {setCars(data.cars)})
-      .catch((error) => {
-        console.error('Error fetching available cars:', error);
-      });
-  }, []);
+      getAvailableCars({
+        startDate: toDateString(startDate),
+        endDate: toDateString(endDate),
+      }, { fetchPolicy: QueryFetchPolicy.SERVER_ONLY })
+        .then(({ data }) => {
+          if (active) setCars(data.cars);
+        })
+        .catch((error) => {
+          console.error('Error fetching available cars:', error);
+          if (active) setLoadError(true);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+
+      return () => {
+        active = false;
+      };
+    }, [startDate, endDate])
+  );
 
   const openCarDetails = (car: Car) => {
     navigation.navigate('Booking_details', {
@@ -198,7 +214,7 @@ export default function MapScreen({ route, navigation }: Props) {
             style={({ pressed }) => [styles.previewCard, pressed && styles.previewPressed]}
           >
             <Image
-              source={require('../assets/images/placeholder.png')}
+              source={getCarImageSource(selectedCar.model, selectedCar.id)}
               style={styles.carImage}
               resizeMode="cover"
             />

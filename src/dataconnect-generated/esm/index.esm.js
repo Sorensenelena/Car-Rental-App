@@ -1,5 +1,12 @@
 import { queryRef, executeQuery, validateArgsWithOptions, mutationRef, executeMutation, validateArgs } from 'firebase/data-connect';
 
+export const BookingStatus = {
+  pending: "pending",
+  confirmed: "confirmed",
+  rejected: "rejected",
+  cancelled: "cancelled",
+}
+
 export const connectorConfig = {
   connector: 'default',
   service: 'car-rental-app-490db-service',

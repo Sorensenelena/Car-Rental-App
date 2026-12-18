@@ -2,12 +2,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../../types';
 import { useAuth } from '../../src/AuthContext';
+import GuestAuthPrompt from './guest-auth-prompt';
 
 type Props = {
   activeTab?: 'map' | 'profile';
+};
+type AuthPrompt = {
+  title: string;
+  message: string;
+  showSignInActions: boolean;
 };
 
 function getMapParams(params: unknown): RootStackParamList['Map'] {
@@ -37,6 +44,7 @@ export default function BottomBar({ activeTab }: Props) {
   const mapIsActive = activeTab === 'map' || route.name === 'Map';
   const profileIsActive = activeTab === 'profile' || route.name === 'Profile';
   const { user, initializing } = useAuth();
+  const [authPrompt, setAuthPrompt] = useState<AuthPrompt | null>(null);
 
   const goBack = () => {
     if (navigation.canGoBack()) {
@@ -52,11 +60,19 @@ export default function BottomBar({ activeTab }: Props) {
 
   const goProfile = () => {
     if (initializing) {
-      alert('Authentication is still initializing. Please wait a moment.');
+      setAuthPrompt({
+        title: 'Please wait',
+        message: 'Authentication is still initializing. Please wait a moment.',
+        showSignInActions: false,
+      });
       return;
     }
-    if (user?.isAnonymous) {
-      alert('Please log in or sign up to view profile.');
+    if (!user || user.isAnonymous) {
+      setAuthPrompt({
+        title: 'Sign in to view your profile',
+        message: 'Please log in or sign up to access your profile and trips.',
+        showSignInActions: true,
+      });
       return;
     }
     navigation.navigate('Profile');
@@ -103,6 +119,21 @@ export default function BottomBar({ activeTab }: Props) {
           />
         </Pressable>
       </View>
+      <GuestAuthPrompt
+        visible={authPrompt !== null}
+        title={authPrompt?.title ?? ''}
+        message={authPrompt?.message ?? ''}
+        showSignInActions={authPrompt?.showSignInActions ?? false}
+        onClose={() => setAuthPrompt(null)}
+        onSignIn={() => {
+          setAuthPrompt(null);
+          navigation.navigate('Login');
+        }}
+        onSignUp={() => {
+          setAuthPrompt(null);
+          navigation.navigate('Signup');
+        }}
+      />
     </SafeAreaView>
   );
 }

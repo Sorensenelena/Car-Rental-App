@@ -8,10 +8,18 @@ type Car @table(name: "cars", key: "id") {
   color: String
 }
 
+enum BookingStatus {
+  pending
+  confirmed
+  rejected
+  cancelled
+}
+
 type Booking @table(name: "bookings", key: "id") {
   id: UUID! @default(expr: "uuidV4()")
   carId: Car!
   userId: String! @default(expr: "auth.uid")
   startDate: Date!
   endDate: Date!
+  status: BookingStatus! @default(value: pending)
 }

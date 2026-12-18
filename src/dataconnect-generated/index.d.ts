@@ -8,6 +8,13 @@ export type Int64String = string;
 export type DateString = string;
 
 
+export enum BookingStatus {
+  pending = "pending",
+  confirmed = "confirmed",
+  rejected = "rejected",
+  cancelled = "cancelled",
+};
+
 
 
 export interface Booking_Key {
@@ -16,7 +23,7 @@ export interface Booking_Key {
 }
 
 export interface CancelBookingData {
-  booking_deleteMany: number;
+  booking_delete?: Booking_Key | null;
 }
 
 export interface CancelBookingVariables {
@@ -69,6 +76,7 @@ export interface GetUserBookingsData {
     } & Car_Key;
     startDate: DateString;
     endDate: DateString;
+    status: BookingStatus;
   } & Booking_Key)[];
 }
 

@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookingProgress from '@/components/booking-progress';
 import BottomBar from '@/components/bottom-bar';
+import { getCarImageSource } from '@/components/car-image-source';
 import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingSummary'>;
@@ -51,7 +52,7 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
       >
         <BookingProgress activeStep={1} />
 
-        (
+        {carId ? (
           <>
             <Text style={styles.title}>The good details.</Text>
             <Text style={styles.subtitle}>One last look before we make it yours.</Text>
@@ -59,7 +60,7 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
             <View style={styles.summaryCard}>
               <View style={styles.carRow}>
                 <Image
-                  source={require('../assets/images/placeholder.png')}
+                  source={getCarImageSource(model, carId)}
                   style={styles.carImage}
                   resizeMode="cover"
                 />
@@ -132,7 +133,7 @@ export default function BookingSummaryScreen({ route, navigation }: Props) {
               Go back and select a car from your search results.
             </Text>
           </View>
-        )
+        )}
       </ScrollView>
 
       <BottomBar />

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ImageBackground, StyleProp, StyleSheet, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 type Props = {
   children: ReactNode;
@@ -8,24 +8,26 @@ type Props = {
 
 export default function HeroImage({ children, style }: Props) {
   return (
-    <ImageBackground
-      source={require('@/assets/images/placeholder.png')}
-      resizeMode="cover"
-      style={[styles.image, style]}
-      imageStyle={styles.imageCorners}
-    >
+    <View style={[styles.image, style]}>
+      <View style={styles.accent} />
       {children}
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   image: {
+    backgroundColor: '#E6EEE7',
     justifyContent: 'space-between',
     overflow: 'hidden',
   },
-  imageCorners: {
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
+  accent: {
+    backgroundColor: '#D2E2D6',
+    borderRadius: 230,
+    height: 460,
+    position: 'absolute',
+    right: -210,
+    top: -150,
+    width: 460,
   },
 });

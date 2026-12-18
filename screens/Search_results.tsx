@@ -1,8 +1,10 @@
 import BottomBar from '@/components/bottom-bar';
 import ElectricCarResultCard from '@/components/electric-car-result-card';
 import { Ionicons } from '@expo/vector-icons';
+import { QueryFetchPolicy } from 'firebase/data-connect';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -48,16 +50,33 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
   const [loadError, setLoadError] = useState(false);
   const rentalDays = getRentalDays(startDate, endDate);
 
-  useEffect(() => {
-    getAvailableCars({
-      startDate: toDateString(startDate),
-      endDate: toDateString(endDate),
-    })
-      .then(({data}) => {setCars(data.cars)})
-      .catch((error) => {
-        console.error('Error fetching available cars:', error);
-      });
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setLoading(true);
+      setLoadError(false);
+      setCars([]);
+
+      getAvailableCars({
+        startDate: toDateString(startDate),
+        endDate: toDateString(endDate),
+      }, { fetchPolicy: QueryFetchPolicy.SERVER_ONLY })
+        .then(({ data }) => {
+          if (active) setCars(data.cars);
+        })
+        .catch((error) => {
+          console.error('Error fetching available cars:', error);
+          if (active) setLoadError(true);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+
+      return () => {
+        active = false;
+      };
+    }, [startDate, endDate])
+  );
 
   const dateRange = `${formatDate(startDate)}–${formatDate(endDate)} · ${rentalDays} ${
     rentalDays === 1 ? 'day' : 'days'
@@ -128,6 +147,7 @@ export default function SearchResultsScreen({ route, navigation }: Props) {
             color={item.color}
             pricePerDay={item.pricePerDay}
             rentalDays={rentalDays}
+            imageKey={item.id}
             onPress={async () => {
                 navigation.navigate('Booking_details', {
                   carId: item.id,

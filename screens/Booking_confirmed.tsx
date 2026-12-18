@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookingProgress from '@/components/booking-progress';
 import BottomBar from '@/components/bottom-bar';
+import { getCarImageSource } from '@/components/car-image-source';
 import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingConfirmed'>;
@@ -32,7 +34,7 @@ function getRentalDays(startDate: string, endDate: string) {
   return Number.isFinite(duration) && duration > 0 ? duration : 1;
 }
 
-export default function BookingConfirmedScreen({ route }: Props) {
+export default function BookingConfirmedScreen({ route, navigation }: Props) {
   const {  carId, model, year, color, pricePerDay, location, startDate, endDate  } = route.params;
   const pickupLocation = location?.trim() ?? '';
   const rentalDays = getRentalDays(startDate, endDate);
@@ -41,7 +43,7 @@ export default function BookingConfirmedScreen({ route }: Props) {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.heading}>
-        <Text style={styles.headingTitle}>Booking preview</Text>
+        <Text style={styles.headingTitle}>Booking confirmed</Text>
       </View>
 
       <ScrollView
@@ -55,19 +57,19 @@ export default function BookingConfirmedScreen({ route }: Props) {
         </View>
         <Text style={styles.title}>You're going places.</Text>
         <Text style={styles.subtitle}>
-          This is a demo receipt. No payment was taken and no booking was saved.
+          Your booking is saved. No payment was taken in this demo.
         </Text>
 
-        (
+        {carId ? (
           <View style={styles.receiptCard}>
             <View style={styles.receiptHeader}>
-              <Text style={styles.receiptLabel}>DEMO RECEIPT</Text>
-              <Text style={styles.status}>PREVIEW</Text>
+              <Text style={styles.receiptLabel}>BOOKING RECEIPT</Text>
+              <Text style={styles.status}>CONFIRMED</Text>
             </View>
 
             <View style={styles.carRow}>
               <Image
-                source={require('../assets/images/placeholder.png')}
+                source={getCarImageSource(model, carId)}
                 style={styles.carImage}
                 resizeMode="cover"
               />
@@ -111,21 +113,30 @@ export default function BookingConfirmedScreen({ route }: Props) {
           <View style={styles.receiptCard}>
             <Text style={styles.carName}>Receipt preview unavailable</Text>
           </View>
-        )
+        )}
 
         <View style={styles.nextStep}>
           <Ionicons name="key-outline" size={18} color="#315E4A" />
           <View style={styles.nextStepCopy}>
             <Text style={styles.nextStepTitle}>Next stop: a smooth pickup</Text>
             <Text style={styles.nextStepText}>
-              Your pickup instructions will appear here once bookings are connected.
+              Your pickup instructions will be provided by your car host.
             </Text>
           </View>
         </View>
 
         <Text style={styles.disclaimer}>
-          This confirmation is for visual demonstration only.
+          Your booking is saved in My trips. Payment is not processed in this demo.
         </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to home"
+          onPress={() => navigation.navigate('Home')}
+          style={styles.homeButton}
+        >
+          <Ionicons name="home-outline" size={18} color="#FFFFFF" />
+          <Text style={styles.homeButtonText}>Back to home</Text>
+        </Pressable>
       </ScrollView>
 
       <BottomBar />
@@ -316,5 +327,21 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginTop: 10,
     textAlign: 'center',
+  },
+  homeButton: {
+    alignItems: 'center',
+    backgroundColor: '#203F36',
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    marginTop: 16,
+    minHeight: 50,
+    width: '100%',
+  },
+  homeButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

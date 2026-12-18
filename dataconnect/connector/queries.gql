@@ -4,8 +4,16 @@ query GetAvailableCars($startDate: Date!, $endDate: Date!) @auth(level: PUBLIC) 
       _not: {
         bookings_on_carId: {
           exist: {
-            startDate: { le: $endDate }
-            endDate: { ge: $startDate }
+            _and: [
+              {
+                _or: [
+                  { status: { eq: pending } }
+                  { status: { eq: confirmed } }
+                ]
+              }
+              { startDate: { le: $endDate } }
+              { endDate: { ge: $startDate } }
+            ]
           }
         }
       }
@@ -35,5 +43,6 @@ query GetUserBookings($userId: UUID @retired(reason: "not used")) @auth(level: U
         }
         startDate
         endDate
+        status
     }
 }

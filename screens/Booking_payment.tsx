@@ -1,9 +1,11 @@
 import BookingProgress from '@/components/booking-progress';
 import BottomBar from '@/components/bottom-bar';
+import { getCarImageSource } from '@/components/car-image-source';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -14,10 +16,11 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { QueryFetchPolicy } from 'firebase/data-connect';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import '../firebaseConfig';
 import { useAuth } from '../src/AuthContext';
-import { createBooking } from '../src/dataconnect-generated';
+import { createBooking, getAvailableCars } from '../src/dataconnect-generated';
 import { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookingPayment'>;
@@ -47,29 +50,47 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [securityCode, setSecurityCode] = useState('');
+  const [savingBooking, setSavingBooking] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
   const { user, initializing } = useAuth();
 
-  const ConfirmBooking = async () => {
+  const confirmBooking = async () => {
+    setBookingError(null);
     if (initializing) {
-      alert('Authentication is still initializing. Please wait a moment.');
+      setBookingError('Authentication is still initializing. Please wait a moment.');
       return;
     }
-    if (!user?.isAnonymous) {
-      alert('Please log in or sign up to complete your booking.');
+    if (!user || user.isAnonymous) {
       navigation.navigate('Login');
+      return;
     }
-    try{
-      createBooking({
-        carId: carId,
-        startDate: startDate,
-        endDate: endDate,
-      })
-      navigation.navigate('BookingConfirmed', route.params)
-    } catch(error: any) {
-      console.log(error)
-      alert('Booking failed ' + error.message);
+
+    setSavingBooking(true);
+    try {
+      const { data } = await getAvailableCars(
+        { startDate, endDate },
+        { fetchPolicy: QueryFetchPolicy.SERVER_ONLY }
+      );
+      if (!data.cars.some((car) => car.id === carId)) {
+        setBookingError('This car is no longer available for your selected dates. Please choose another car.');
+        return;
+      }
+
+      await createBooking({ carId, startDate, endDate });
+      navigation.reset({
+        index: 1,
+        routes: [
+          { name: 'Home' },
+          { name: 'BookingConfirmed', params: route.params },
+        ],
+      });
+    } catch (error) {
+      console.error('Booking failed:', error);
+      setBookingError(error instanceof Error ? error.message : 'Could not save your booking. Please try again.');
+    } finally {
+      setSavingBooking(false);
     }
-  }
+  };
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -90,11 +111,11 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
           <Text style={styles.title}>Make it a plan.</Text>
           <Text style={styles.subtitle}>Your weekend is just one step away.</Text>
 
-          (
+          {carId ? (
             <View style={styles.bookingCard}>
               <View style={styles.carRow}>
                 <Image
-                  source={require('../assets/images/placeholder.png')}
+                  source={getCarImageSource(model, carId)}
                   style={styles.carImage}
                   resizeMode="cover"
                 />
@@ -116,7 +137,7 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
             <View style={styles.bookingCard}>
               <Text style={styles.carName}>Booking summary unavailable</Text>
             </View>
-          )
+          )}
 
           <View style={styles.paymentMethod}>
             <View style={styles.methodLabel}>
@@ -188,23 +209,34 @@ export default function BookingPaymentScreen({ route, navigation }: Props) {
           </View>
 
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Total to pay · incl. VAT</Text>
+            <Text style={styles.totalLabel}>Booking total · incl. VAT</Text>
             <Text style={styles.totalValue}>{total.toLocaleString('en-GB')} DKK</Text>
           </View>
 
           <Text style={styles.terms}>
-            By paying, you accept the rental terms and cancellation policy. Your payment is
-            encrypted and secure.
+            This demo saves your booking but does not process a payment.
           </Text>
+
+          {bookingError && (
+            <Text accessibilityRole="alert" style={styles.bookingError}>
+              {bookingError}
+            </Text>
+          )}
 
           <Pressable
             accessibilityRole="button"
-            onPress={() => ConfirmBooking()}
-            style={styles.payButton}
+            disabled={savingBooking}
+            onPress={confirmBooking}
+            style={[styles.payButton, savingBooking && styles.payButtonDisabled]}
           >
-            <Text style={styles.payButtonText}>
-              Pay {total.toLocaleString('en-GB')} DKK &amp; book
-            </Text>
+            {savingBooking ? (
+              <>
+                <ActivityIndicator color="#FFFFFF" />
+                <Text style={styles.payButtonText}>Saving booking…</Text>
+              </>
+            ) : (
+              <Text style={styles.payButtonText}>Confirm booking</Text>
+            )}
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -405,12 +437,22 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     marginBottom: 10,
   },
+  bookingError: {
+    color: '#B42318',
+    fontSize: 12,
+    lineHeight: 18,
+    marginBottom: 10,
+    textAlign: 'center',
+  },
   payButton: {
     alignItems: 'center',
     backgroundColor: '#203F36',
     borderRadius: 12,
     justifyContent: 'center',
     minHeight: 52,
+  },
+  payButtonDisabled: {
+    opacity: 0.7,
   },
   payButtonText: {
     color: '#FFFFFF',

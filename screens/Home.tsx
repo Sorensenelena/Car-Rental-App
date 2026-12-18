@@ -138,6 +138,12 @@ export default function HomeScreen({ navigation }: Props) {
       setError('Choose a valid start and end date.');
       return;
     }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (start < today || end < today) {
+      setError('Rental dates cannot be in the past. Choose today or a future date.');
+      return;
+    }
     if (end < start) {
       setError('End date must be on or after the start date.');
       return;
@@ -152,7 +158,13 @@ export default function HomeScreen({ navigation }: Props) {
   };
 
   const pickerValue = parseDate(pickerTarget === 'start' ? startDate : endDate) ?? new Date();
-  const minimumDate = pickerTarget === 'end' ? parseDate(startDate) ?? undefined : new Date();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const selectedStartDate = parseDate(startDate);
+  const minimumDate =
+    pickerTarget === 'end' && selectedStartDate && selectedStartDate > today
+      ? selectedStartDate
+      : today;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -245,11 +257,11 @@ export default function HomeScreen({ navigation }: Props) {
             <Text style={styles.promoLink}>Find your weekend →</Text>
           </View>
           <ImageBackground
-            source={require('@/assets/images/placeholder.png')}
+            source={require('@/assets/images/car-suv.jpg')}
             resizeMode="cover"
             style={styles.promoImage}
             imageStyle={styles.promoImageStyle}
-            accessibilityLabel="Scenic road placeholder image"
+            accessibilityLabel="Car on a scenic road"
           />
         </Pressable>
       </ScrollView>

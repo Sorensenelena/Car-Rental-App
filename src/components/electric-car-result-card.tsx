@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { getCarImageSource } from './car-image-source';
 
 type Props = {
   model: string;
@@ -7,10 +8,11 @@ type Props = {
   color: string | null | undefined;
   pricePerDay: number;
   rentalDays: number;
+  imageKey: string;
   onPress: () => void;
 };
 
-export default function ElectricCarResultCard({ model, year, color, pricePerDay, rentalDays, onPress }: Props) {
+export default function ElectricCarResultCard({ model, year, color, pricePerDay, rentalDays, imageKey, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -20,7 +22,7 @@ export default function ElectricCarResultCard({ model, year, color, pricePerDay,
     >
       <View style={styles.mainRow}>
         <Image
-          source={require('../../assets/images/placeholder.png')}
+          source={getCarImageSource(model, imageKey)}
           style={styles.image}
           resizeMode="cover"
         />
